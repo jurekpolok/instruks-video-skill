@@ -1,18 +1,22 @@
 #!/usr/bin/env node
-// autoplan.mjs <project> [--force]  : doc.json -> first plan.txt by rules (no AI). Sentences are marked ~ (need a spoken rewrite).
+// autoplan.mjs <project> [--force] [--verbatim]  : doc.json -> first plan.txt by rules (no AI). Sentences are marked ~ (need a spoken rewrite).
 // Rules: step keywords pick the scene type (scripts/autoplan-keywords.json), neighbouring steps of one kind are merged into one scene
 // (<= 3 sentences, <= 14 s), chips are whole short phrases, places and casts rotate so neighbours differ.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, words, serializePlan, readJson, planPath, expandProject, fmtVal } from './dsl.mjs';
+import { readableSections, isNoRead, cleanHeading, stripMd } from './verbatim-lib.mjs';
 
 const P = path.resolve(process.argv[2] || '');
 const force = process.argv.includes('--force');
+// --verbatim: the document is a FINISHED reading script. Sentences are the document's words exactly (split only at . ! ? ; and, when > 16 words or > 100 chars,
+// at a dash/comma), nothing is invented (no intro/overview/summary/outro), clip headings become chips, headings marked "leses ikke" become the chapter card or a chip tag.
+const verbatim = process.argv.includes('--verbatim');
 if (!fs.existsSync(path.join(P, 'doc.json'))) { console.error('no doc.json in ' + P + ' (run ingest.mjs first)'); process.exit(2); }
 if (fs.existsSync(planPath(P)) && !force) { console.error('plan.txt exists (use --force to overwrite)'); process.exit(1); }
 const doc = readJson(path.join(P, 'doc.json')), proj = readJson(path.join(P, 'project.json'), {});
 const lang = (proj.lang || doc.lang || '').toLowerCase();
-if (!lang) { console.error('project.json has no lang: ask the user first'); process.exit(2); }
+if (!lang) { console.error('project.json has no lang: ask the user, then run: node ' + path.join(ROOT, 'scripts/set.mjs') + ' ' + P + ' lang=nb style=sticker pace=normal voice.engine=piper'); process.exit(2); }
 const pace = proj.pace || 'normal';
 const L2 = lang.slice(0, 2) === 'no' ? 'nb' : lang.slice(0, 2);
 const I18N = {
@@ -45,12 +49,8 @@ const R = { strong: rx(kw('ui_strong')), weak: rx(kw('ui_weak')), type: rx(kw('t
 const SET = (k) => new Set(String(KW[k] || '').split(/\s+/).filter(Boolean));
 const BREAK = SET('break'), INNER = SET('inner'), PREP = SET('prep'), STOP = SET('stop'), POSS = SET('possessive'), PART = SET('particle');
 if (L2 === 'sv') PART.add('in');
-const PLACE_HINT = [
-  ['kitchen', rx(['kjøkken', 'kitchen', 'kaffe', 'coffee', 'oppvask', 'küche', 'kök', 'køkken'])],
-  ['warehouse', rx(['lager', 'warehouse', 'pall', 'lagerhaus'])],
-  ['outdoor', rx(['ute$', 'utenfor', 'outside', 'outdoor', 'parkering', 'draußen', 'utomhus', 'udenfor'])],
-  ['corridor', rx(['gang$', 'korridor', 'corridor', 'hallway', 'dør', 'door', 'tür', 'dörr'])],
-];
+const pk = (n) => [...(KW.place?.[n]?.[L2] || []), ...(L2 === 'en' ? [] : KW.place?.[n]?.en || [])];
+const PLACE_HINT = ['changing-room', 'kitchen', 'warehouse', 'outdoor', 'corridor'].map((n) => [n, rx(pk(n))]);   // keyword table: scripts/autoplan-keywords.json "place" (nb en sv da de)
 
 // ---------------------------------------------------------------- text helpers
 const strip = (s) => String(s).replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`~]+/g, '').replace(/^\s*(\d+[.)]|[-*+•])\s+/, '').replace(/\s+/g, ' ').trim();
@@ -130,7 +130,32 @@ function splitLong(s) {
   if (joiners.test(b[0] || '') && b.length > 3) b = b.slice(1);
   return [...splitLong(endDot(a)), ...splitLong(endDot(cap(b.join(' '))))];
 }
+// ---- verbatim splitting: the words stay exactly as written; only the cut points are chosen
+const NUMW = /^(\d[\d.,]*|en|ett|to|tre|fire|fem|seks|sju|syv|åtte|ni|ti|elleve|tolv|tretten|fjorten|femten|seksten|sytten|atten|nitten|tjue|tyve|tretti|førti|femti|seksti|sytti|åtti|nitti|hundre|tusen|tusind|million\w*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|hundert|tausend|fyra|fem|sex|sju|åtta|nio|tio|tusen)$/i;
+const vTerm = (x) => (/[.!?,;:]$/.test(x) ? x : x + ',');
+function vSplit(sent) {
+  const w = sent.split(' ');
+  if (w.length <= 16 && sent.length <= 100) return [sent];
+  const num = (i) => NUMW.test(lw(w[i - 1] || '')) || NUMW.test(lw(w[i] || ''));
+  const mid = w.length / 2; let best = null;
+  const take = (i, skip, score) => { const l = i, r = w.length - i - skip; if (l < 2 || r < 2) return; const sc = Math.abs(i - mid) + score + (l > 16 || r > 16 ? 40 : 0); if (!best || sc < best.sc) best = { i, skip, sc }; };
+  for (let i = 2; i <= w.length - 2; i++) {
+    if (/^[–—-]$/.test(w[i])) take(i, 1, -9);                      // spaced dash: the dash itself is dropped
+    else if (/,$/.test(w[i - 1]) && !num(i)) take(i, 0, -3);       // comma
+    else if (/;$/.test(w[i - 1])) take(i, 0, -4);
+  }
+  if (!best) for (let i = 3; i <= w.length - 3; i++) if (/^(og|and|und|och|men|but|aber|eller|or|som|that|som|for|så|then|dann|sedan|derefter|hvis|if|når|when|mens|while)$/i.test(w[i]) && !num(i)) take(i, 0, 2);
+  if (!best) for (let i = 3; i <= w.length - 3; i++) if (!num(i)) take(i, 0, 20);   // last resort: a word boundary near the middle, never inside a number
+  if (!best) return [sent];
+  const a = vTerm(w.slice(0, best.i).join(' ')), b = w.slice(best.i + best.skip).join(' ');
+  return [...vSplit(a), ...vSplit(b)];
+}
+function vSentences(text) {
+  const t = stripMd(text); if (!t) return [];
+  return t.split(/(?<=[.!?])(?<!\b(?:kl|ca|osv|dvs|mm|nr|bl\.a|f\.eks)\.)\s+(?=[\p{Lu}\p{N}"«(–])|(?<=;)\s+/u).map((x) => x.trim()).filter(Boolean).flatMap(vSplit).map((x) => (/[.!?,;:]$/.test(x) ? x : x + '.')).filter((x) => words(x).length > 0);
+}
 function sentencesOf(text) {
+  if (verbatim) return vSentences(text);
   const t = strip(text); if (!t) return [];
   return t.split(/(?<=[.!?])\s+(?=[\p{Lu}\d"«(])/u).flatMap((x) => splitLong(x.trim())).map(endDot).filter((x) => words(x).length > 0);
 }
@@ -163,7 +188,7 @@ const scenes = [];
 const sec = doc.sections || [];
 const first = sec.findIndex((s) => s.h) >= 0 ? sec[0] : null;
 const title = doc.title || (first && first.h) || 'Video';
-const intro = first ? first.paras.filter((p) => !WARN_RE.test(strip(p))).flatMap(sentencesOf).slice(0, 2) : [];
+const intro = !verbatim && first ? first.paras.filter((p) => !WARN_RE.test(strip(p))).flatMap(sentencesOf).slice(0, 2) : [];
 const hasIntro = intro.length > 0;
 const shortTitle = (() => {
   const t = cleanEnd(strip(title)); if (t.length <= 26) return t;
@@ -171,7 +196,7 @@ const shortTitle = (() => {
   for (const x of w) { if ((o + ' ' + x).trim().length > 26) break; o = (o + ' ' + x).trim(); }
   return dangle(o);
 })();
-scenes.push({ type: 'title-card', tag: T.intro, title: shortTitle, sub: title.length > 26 ? trunc(title, 50) : '', sents: [endDot(strip(title)), ...intro] });
+if (!verbatim) scenes.push({ type: 'title-card', tag: T.intro, title: shortTitle, sub: title.length > 26 ? trunc(title, 50) : '', sents: [endDot(strip(title)), ...intro] });
 const agendaAt = scenes.length;
 let sumSec = null;
 const headings = [], stepTitles = [];
@@ -184,7 +209,7 @@ const listItems = (p) => {
   const items = strip(p).replace(/[.!?]$/, '').replace(R.needs.test(strip(p)) ? /^(du trenger|you need|you will need|du behöver|du har brug for|du skal bruge|du brauchst|du benötigst|ta med|tag med|bring)\s+/i : /^$/, '').split(/,\s*|\s+(?:og|and|und|och)\s+/i).map((x) => x.trim()).filter(Boolean);
   return items.length >= 3 && items.length <= 8 && items.every((x) => words(x).length <= 6) ? items : null;
 };
-sec.forEach((s, si) => {
+if (!verbatim) sec.forEach((s, si) => {
   const tag = tagOf(s.h, title);
   if (SUMMARY_RE.test(s.h || '') && si > 0) { sumSec = s; return; }
   const warnParas = s.paras.filter((p) => WARN_RE.test(strip(p)));
@@ -242,11 +267,11 @@ sec.forEach((s, si) => {
 });
 
 // agenda: a steps-overview after the intro when the doc has 3+ sections of content
-if (headings.length >= 3) {
+if (!verbatim && headings.length >= 3) {
   scenes.splice(agendaAt, 0, { type: 'steps-overview', tag: T.agenda, title: T.agendaTitle, steps: headings.slice(0, 8), sents: [T.agendaSay], chipTitle: T.agendaTitle });
 }
 // closing summary: 3-5 bullets from the section headings (else from the key steps)
-{
+if (!verbatim) {
   let points = [...new Set(headings)];
   if (points.length < 3) points = [...points, ...new Set(stepTitles)].slice(0, 5);
   points = points.slice(0, 5).map((x) => trunc(cap(x), 40));
@@ -256,7 +281,49 @@ if (headings.length >= 3) {
   if (!points.length) points = [trunc(strip(title), 40)];
   scenes.push({ type: 'summary', tag: T.summary.toUpperCase().slice(0, 18), title: trunc(T.summary, 40), points, sents: sents.length ? sents : [endDot(strip(title))], chipTitle: T.summary });
 }
-if (hasIntro) scenes.push({ type: 'title-card', tag: T.outroTag, title: T.done, sub: trunc(strip(title), 50), sents: [T.outro], chipTitle: T.done });
+if (!verbatim && hasIntro) scenes.push({ type: 'title-card', tag: T.outroTag, title: T.done, sub: trunc(strip(title), 50), sents: [T.outro], chipTitle: T.done });
+
+
+// ---------------------------------------------------------------- verbatim: one scene group per clip, text untouched
+let chapterHdr = null;
+if (verbatim) {
+  const RS = readableSections(doc);
+  const docTitle = trunc(cleanHeading(doc.title || RS[0]?.h || 'Video'), 40);
+  chapterHdr = { num: 1, kicker: T.kicker, title: docTitle };
+  let curTag = T.intro;
+  const num = (h) => h.replace(/^\d+[.)]?\s+/, '');
+  for (const r of RS) {
+    if (r.meta) continue;
+    const h = num(cleanHeading(r.h));
+    if (r.noRead) {   // chapter card or chip tag, never spoken
+      if (!scenes.length && !r.s.paras?.length) chapterHdr = { num: 1, kicker: tagOf(h), title: docTitle };
+      curTag = tagOf(h); continue;
+    }
+    if (!r.text.length) continue;
+    const m = /^([^:]{2,30}):\s+(.+)$/.exec(h);
+    const tag = m ? tagOf(m[1]) : curTag, ctitle = m ? trunc(cap(m[2]), 28) : trunc(cap(h), 28);
+    curTag = tag;
+    const units = [];
+    for (const para of r.text) for (const sent of sentencesOf(para)) {
+      const lm = /^([^:]{3,}):\s*(.+?)[.!?]?$/.exec(sent);
+      const items = lm ? lm[2].split(/,\s*|\s+(?:og|and|und|och)\s+/i).map((x) => x.trim()).filter(Boolean) : [];
+      if (lm && items.length >= 3 && items.length <= 6 && items.every((x) => words(x).length <= 3)) {
+        const lead = lm[1].split(' '), tl = cap(lw(lead[lead.length - 1]) || ctitle);
+        units.push({ scene: { type: 'checklist', tag, title: trunc(tl, 40), items: items.map((x) => trunc(cap(x), 44)), sents: [sent], chipTitle: ctitle } });
+      } else { const u = unit(sent); u.sents = [sent]; units.push(u); }
+    }
+    let cur = null; const push = () => { if (cur) { cur.chipTitle = ctitle; scenes.push(cur); cur = null; } };
+    for (const u of units) {
+      if (u.scene) { push(); scenes.push(u.scene); continue; }
+      const all = cur ? [...cur.beats.flatMap((b) => b.sents), ...u.sents] : [], mergeable = ['device', 'people', 'machine', 'group'].includes(u.kind);
+      if (cur && mergeable && cur.kind === u.kind && (u.kind !== 'device' || cur.dev === u.dev) && all.length <= 3 && sceneLen(all) <= 14) { cur.beats.push(u); continue; }
+      push();
+      cur = { type: { device: 'device-screen', people: 'step-person', machine: 'machine', group: 'lineup', rule: 'sign-label', pic: 'picture-insert' }[u.kind], kind: u.kind, tag, sec: ctitle, dev: u.dev, beats: [u] };
+      if (!mergeable) push();
+    }
+    push();
+  }
+}
 
 // ---------------------------------------------------------------- variety: break runs of 3+ device screens, rotate places and casts
 for (let i = 2; i < scenes.length; i++) {
@@ -277,6 +344,7 @@ const PLACES = {
   warehouse: { props: ['pallet@.52', 'crate@.52,on=pallet'], main: 'crate' },
   outdoor: { props: ['bin@.88', 'plant@.14'], main: 'bin' },
   plain: { props: ['whiteboard@.86'], main: 'whiteboard' },
+  'changing-room': { props: ['box=bx@.5,text=BCC'], main: 'bx' },
 };
 const ROT = ['office', 'corridor', 'plain', 'kitchen'];
 let rot = 0, castK = 0, prevPlace = null, prevCast = -1;
@@ -289,7 +357,7 @@ const placeFor = (text) => {
 // ---------------------------------------------------------------- scene -> AST
 const q = (s) => fmtVal(String(s));
 const sentsOf = (sc) => sc.sents || sc.beats.flatMap((b) => b.sents);
-const ast = { lang: null, chapter: null, scenes: [] };
+const ast = { lang: null, chapter: verbatim ? chapterHdr : null, scenes: [] };
 const ctitle = (sc) => (sc.chipTitle || sc.title || sc.beats?.[0]?.title || sc.tag || '').slice(0, 30);
 for (const sc of scenes) {
   const o = { type: sc.type, chip: null, toks: [], bullets: [], sents: [], line: 0 };
@@ -320,6 +388,7 @@ for (const sc of scenes) {
   } else if (sc.type === 'machine') {
     const ctx = text + ' ' + sc.sec + ' ' + title, printer = R.printer.test(ctx), coffee = R.coffee.test(text);
     T_('appliance', printer ? 'printer' : coffee ? 'coffee' : 'machine'); T_('state', 'on'); T_('scale', '.75');
+    o.place = PLACE_HINT.find(([, re]) => re.test(ctx))?.[0] || (printer ? 'office' : 'kitchen');   // dishwasher / coffee: kitchen set, printer: office
     T_('do', `1:state:${/skriv ut|print|start|brew|koch|kok|laga/i.test(text) ? 'running' : 'on'}`);
   } else if (sc.type === 'lineup') {
     o.place = placeFor(text); prevPlace = o.place; T_('people', '4'); T_('leader.x', '.08'); T_('total', '4');
@@ -347,7 +416,7 @@ for (const sc of scenes) {
       k += b.sents.length;
     });
   }
-  o.sents = sentsOf(sc).map((t) => ({ id: null, mark: true, text: t }));
+  o.sents = sentsOf(sc).map((t) => ({ id: null, mark: !verbatim, text: t }));
   ast.scenes.push(o);
 }
 fs.writeFileSync(planPath(P), serializePlan(ast));
@@ -359,5 +428,5 @@ let maxRun = 1, run = 1, runType = ast.scenes[0]?.type;
 for (let i = 1; i < ast.scenes.length; i++) { if (ast.scenes[i].type === ast.scenes[i - 1].type) { run++; if (run > maxRun) { maxRun = run; runType = ast.scenes[i].type; } } else run = 1; }
 const nTypes = new Set(ast.scenes.map((s) => s.type)).size;
 const r = expandProject(P, { validate: true });
-console.log(`AUTOPLAN ${ast.scenes.length} scenes, ${nSent} sentences (all ~), est ${dur('calm')} calm / ${dur('normal')} normal / ${dur('brisk')} brisk | variety ${nTypes} types, max run ${maxRun}${maxRun > 1 ? ' (' + runType + ')' : ''} | ${r.ok ? 'expand+validate ok' : 'expand: ' + r.line}`);
+console.log(`AUTOPLAN${verbatim ? ' VERBATIM' : ''} ${ast.scenes.length} scenes, ${nSent} sentences (${verbatim ? 'exact text, no ~: skip draft.mjs, run verbatim-check.mjs' : 'all ~'}), est ${dur('calm')} calm / ${dur('normal')} normal / ${dur('brisk')} brisk | variety ${nTypes} types, max run ${maxRun}${maxRun > 1 ? ' (' + runType + ')' : ''} | ${r.ok ? 'expand+validate ok' : 'expand: ' + r.line}`);
 if (!r.ok) r.lines.slice(0, 8).forEach((l) => console.log(l));

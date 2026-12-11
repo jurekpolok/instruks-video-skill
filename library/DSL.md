@@ -3,11 +3,11 @@ One scene = one line: `TYPE [TAG / Title] @place key=val ... | Sentence. | Sente
 Header lines (optional, first): `lang nb` (default = project.json) and `chapter 3 | KICKER | Title` (default none; `chapter -`).
 
 ## Types and their keys (anything else `key=val` goes straight into params; `a.b=1` nests; `key=[json]` raw)
-- `step-person` people at a place: `@kitchen|corridor|office|warehouse|outdoor|plain`, `cast=`, `prop=`, `do=`
-- `lineup` `people=4 leader.x=.08 total=4` | `checklist` `title="..."` + bullets | `steps-overview` + bullets | `summary` `title=` + bullets
-- `device-screen` `device=phone|tablet|laptop screen=checklist|rows|form|message|image screen.title= screen.button=` + bullets `msg=me:"hi"` `field=Label:Value`
+- `step-person` people at a place: `@kitchen|changing-room|corridor|office|warehouse|outdoor|plain`, `cast=`, `prop=`, `do=` (`kitchen` and `changing-room` bring counters/hood/dish racks resp. lockers/bench/hooks; `decor=false` turns that off)
+- `lineup` `people=4 leader.x=.08 total=4` (default events: leader talks, others nod; NO ticks or count: write `do=1#3:tick:p1 do=1.end:count:4` only when the sentence checks people) | `checklist` `title="..."` + bullets | `steps-overview` + bullets | `summary` `title=` + bullets
+- `device-screen` `device=phone|tablet|laptop screen=checklist|rows|form|message|image screen.title= screen.button=` + bullets `msg=me:"hi"` `msg=them=Kari@09:12:"long text fills the bubble"` (sender and time optional) `screen.subtitle=` `field=Label:Value`. Screens are padded with app chrome, ghost rows and an input bar, never empty
 - `picture-insert` `image=file.png frame=photo|browser|plain caption="..."` + bullets = callouts | `sign-label` `text= sub= icon= color= style=`
-- `machine` `appliance=machine|coffee|printer state=on` | `warning` `title= text= icon= severity=danger|caution|info|ok` | `title-card` `kicker= title= sub=`
+- `machine` `appliance=machine|coffee|printer state=on` `clock="7:00>8:00"` (wall clock, hands sweep over the scene; `"7:00"` = static) `timer="1 t"` (bubble on the clock) `door=open|closed` | `warning` `title= text= icon= severity=danger|caution|info|ok` | `title-card` `kicker= title= sub=`
 Aliases: step pic check screen sign warn steps sum title. Chip: `[TAG / Title]` (tag <=22, title <=30 chars); omitted = same chip as the previous scene (no wipe). `[Title]` keeps the previous tag.
 Scene extras: `id=sc7` `tr=cut|wipe` `pause=1.5` (silent hold in seconds).
 
@@ -24,6 +24,9 @@ step-person without cast/prop reuses the previous step-person's people and props
 Inline in a sentence, fires at the next word: `| Open the app and {tap:r2}press Report. ` ; or line form `do=WHEN:action:args[,k=v]`.
 WHEN: `2` sentence 2 of this scene | `2#3` its 3rd word (1-based) | `2.end` | `scene` | `scene.end` | `2.5s`; suffix `+0.4`/`-0.2` seconds.
 Actions (args in order): walk-to:who:x | point:who:target | pick-up:who:target | put-down:who:target | hand-over:who:to:target | hold:who:item[:pose] | release:who | talk|wave|nod|thumbs:who | work:who:target | wear:who:item | face:who:dir | tick|cross|highlight|show|hide|pulse|reveal|callout|press|tap|type:target | state:target:to (machine: state:to) | label:target:text (machine: label:text) | count:n | zoom:zoom:x:y | camera:zoom:x:y. Extras after a comma: `dur=1.2 hand=l box=[.05,.7,.17,.2]`. Targets are ids or 1-based item numbers.
+
+Checklist/steps/summary items with no written events are timed to the spoken words: each item lights up and ticks/reveals on the first word that matches it, one by one.
+`--verbatim` plans (`autoplan.mjs <project> --verbatim`) keep the document's words untouched; check with `scripts/verbatim-check.mjs <project>`. A `chapter 1 | KICKER | Title` header is the chapter card; a `title-card` has its own centred layout, so use it only when there is no chapter card with the same title.
 
 ## Example 1: people + props, one chip, sentences inline
 ```

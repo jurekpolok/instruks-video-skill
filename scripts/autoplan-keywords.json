@@ -15,13 +15,25 @@
     "de": ["wähle", "öffne", "drücke", "gib", "füll", "füge", "gehe zu", "suche"]
   },
   "type_verbs": {
-    "nb": ["skriv inn", "fyll ut", "oppgi", "angi"], "en": ["type", "enter", "fill in", "write"], "sv": ["skriv in", "fyll i", "ange"], "da": ["skriv ind", "udfyld", "angiv"], "de": ["gib", "trage", "füll"]
+    "nb": ["skriv inn", "fyll ut", "oppgi", "angi"],
+    "en": ["type", "enter", "fill in", "write"],
+    "sv": ["skriv in", "fyll i", "ange"],
+    "da": ["skriv ind", "udfyld", "angiv"],
+    "de": ["gib", "trage", "füll"]
   },
   "phone": {
-    "nb": ["mobil", "telefon", "app$", "appen", "sms", "ring$", "ringe"], "en": ["phone", "mobile", "app$", "sms", "call$", "text message"], "sv": ["mobil", "telefon", "app$", "appen", "sms", "ring$"], "da": ["mobil", "telefon", "app$", "appen", "sms", "ring$"], "de": ["handy", "telefon", "app$", "sms", "anruf", "ruf "]
+    "nb": ["mobil", "telefon", "app$", "appen", "sms", "ring$", "ringe"],
+    "en": ["phone", "mobile", "app$", "sms", "call$", "text message"],
+    "sv": ["mobil", "telefon", "app$", "appen", "sms", "ring$"],
+    "da": ["mobil", "telefon", "app$", "appen", "sms", "ring$"],
+    "de": ["handy", "telefon", "app$", "sms", "anruf", "ruf "]
   },
   "tablet": {
-    "nb": ["nettbrett", "tablet"], "en": ["tablet", "ipad"], "sv": ["surfplatta", "tablet"], "da": ["tablet"], "de": ["tablet"]
+    "nb": ["nettbrett", "tablet"],
+    "en": ["tablet", "ipad"],
+    "sv": ["surfplatta", "tablet"],
+    "da": ["tablet"],
+    "de": ["tablet"]
   },
   "machine": {
     "nb": ["maskin", "apparat", "skriver", "printer", "kopimaskin", "ovn", "komfyr", "oppvask", "kaffe", "vaskemaskin", "tørketrommel", "mikrobølge", "lader", "scanner", "projektor"],
@@ -33,21 +45,74 @@
   "printer": ["skriver", "printer", "skrivare", "drucker", "kopi"],
   "coffee": ["kaffe", "coffee", "kaffee"],
   "never": {
-    "nb": ["aldri", "forbudt", "ikke tillatt", "må ikke"], "en": ["never", "forbidden", "must not", "not allowed", "do not"], "sv": ["aldrig", "förbjuden", "förbjudet", "får inte"], "da": ["aldrig", "forbudt", "må ikke"], "de": ["nie$", "niemals", "verboten", "nicht erlaubt"]
+    "nb": ["aldri", "forbudt", "ikke tillatt", "må ikke"],
+    "en": ["never", "forbidden", "must not", "not allowed", "do not"],
+    "sv": ["aldrig", "förbjuden", "förbjudet", "får inte"],
+    "da": ["aldrig", "forbudt", "må ikke"],
+    "de": ["nie$", "niemals", "verboten", "nicht erlaubt"]
   },
   "always": {
-    "nb": ["alltid"], "en": ["always"], "sv": ["alltid"], "da": ["altid"], "de": ["immer"]
+    "nb": ["alltid"],
+    "en": ["always"],
+    "sv": ["alltid"],
+    "da": ["altid"],
+    "de": ["immer"]
   },
   "group": {
-    "nb": ["alle$", "gruppen", "teamet", "laget", "kollegaer", "kollegene", "sammen$"], "en": ["everyone", "everybody", "team$", "group$", "colleagues", "all staff", "together"], "sv": ["alla$", "gruppen", "laget", "kollegor", "tillsammans"], "da": ["alle$", "gruppen", "holdet", "kollegaer", "sammen$"], "de": ["alle$", "gruppe", "team$", "kollegen", "gemeinsam"]
+    "nb": ["alle$", "gruppen", "teamet", "laget", "kollegaer", "kollegene", "sammen$"],
+    "en": ["everyone", "everybody", "team$", "group$", "colleagues", "all staff", "together"],
+    "sv": ["alla$", "gruppen", "laget", "kollegor", "tillsammans"],
+    "da": ["alle$", "gruppen", "holdet", "kollegaer", "sammen$"],
+    "de": ["alle$", "gruppe", "team$", "kollegen", "gemeinsam"]
   },
   "needs": {
-    "nb": ["du trenger", "ta med"], "en": ["you need", "you will need", "bring"], "sv": ["du behöver", "ta med"], "da": ["du har brug for", "du skal bruge", "tag med"], "de": ["du brauchst", "du benötigst", "bring"]
+    "nb": ["du trenger", "ta med"],
+    "en": ["you need", "you will need", "bring"],
+    "sv": ["du behöver", "ta med"],
+    "da": ["du har brug for", "du skal bruge", "tag med"],
+    "de": ["du brauchst", "du benötigst", "bring"]
   },
   "break": "og and und och men but aber eller or oder så then dann sedan derefter når when wenn hvis if falls mens while fordi because weil damit som that which du you",
   "inner": "til of to for the a an",
   "prep": "på i til fra med for av ved om hos over under mot etter før uten på till från med för av vid om hos över under mot efter före utan af mod efter uden on in to at with from of by into about after before auf zu mit von für an bei aus nach vor über unter gegen ohne im am zum zur vom",
   "stop": "og eller men at som til fra på i av med for om ved en et ei ett den det de din ditt dine dit dina er vil skal kan så når hvis hos och att till från vid är ska när af and or but that which to from on in of with by the a an your is are will can then when if into onto about und oder aber dass der die das dem zu von auf mit für bei ein eine dein deine deinen ist wenn dann nach",
   "possessive": "din ditt dine dit dina min mitt mine your dein deine deinen",
-  "particle": "inn ut opp ned up out off aus ein ab"
+  "particle": "inn ut opp ned up out off aus ein ab",
+  "place": {
+    "kitchen": {
+      "nb": ["kjøkken", "oppvask", "kaffe", "skjenk", "gryte", "vaskerom", "spisesal", "kantine"],
+      "en": ["kitchen", "dishwash", "dish", "coffee", "canteen", "cafeteria", "pantry"],
+      "sv": ["kök", "disk", "diskmaskin", "kaffe", "matsal"],
+      "da": ["køkken", "opvask", "kaffe", "kantine"],
+      "de": ["küche", "spül", "geschirr", "kaffee", "kantine"]
+    },
+    "changing-room": {
+      "nb": ["garderobe", "skifterom", "omkled", "skap$", "t-skjorte", "tskjorte"],
+      "en": ["changing room", "locker", "cloakroom", "change clothes", "changing$"],
+      "sv": ["omklädning", "omklädningsrum", "garderob", "skåp"],
+      "da": ["omklædning", "omklædningsrum", "garderobe", "skab"],
+      "de": ["umkleide", "spind", "garderobe", "umziehen"]
+    },
+    "warehouse": {
+      "nb": ["lager", "pall"],
+      "en": ["warehouse", "pallet", "storeroom"],
+      "sv": ["lager", "pall"],
+      "da": ["lager", "palle"],
+      "de": ["lager", "palette"]
+    },
+    "outdoor": {
+      "nb": ["ute$", "utenfor", "parkering", "utendørs"],
+      "en": ["outside", "outdoor", "parking"],
+      "sv": ["utomhus", "utanför", "parkering"],
+      "da": ["udenfor", "udendørs", "parkering"],
+      "de": ["draußen", "außen", "parkplatz"]
+    },
+    "corridor": {
+      "nb": ["gang$", "korridor", "dør", "inngang", "resepsjon"],
+      "en": ["corridor", "hallway", "door", "entrance", "reception"],
+      "sv": ["korridor", "dörr", "ingång", "reception"],
+      "da": ["gang$", "korridor", "dør", "indgang", "reception"],
+      "de": ["flur", "korridor", "tür", "eingang", "empfang"]
+    }
+  }
 }

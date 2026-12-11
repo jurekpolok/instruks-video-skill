@@ -263,17 +263,33 @@ function spread(sents, frac) {
   for (let i = 0; i < sents.length; i++) { if (w < wc[i]) return w === 0 ? sents[i].sid : `${sents[i].sid}#${w}`; w -= wc[i]; }
   return sents[0].sid;
 }
+// Anchor list items to the spoken words: item k -> 'sid#idx' of the first word (after the previous item's word) sharing a stem with the item text
+// (prefix match >= 4 letters, nb/en/sv/da/de inflections), else an even spread that stays after the previous item. Returns [{at, dt}] per item.
+function itemAnchors(items, sents) {
+  const norm = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), flat = [];
+  sents.forEach((s) => words(s.text).forEach((w, i) => flat.push({ sid: s.sid, i, n: norm(w) })));
+  const txt = (it) => (it && typeof it === 'object' ? it.text : it) || '', out = []; let last = -1;
+  items.forEach((it, k) => {
+    const ws = words(txt(it)).map(norm).filter((w) => w.length >= 3);
+    let pos = -1;
+    for (let j = last + 1; j < flat.length && pos < 0; j++) for (const w of ws) { const m = Math.min(5, w.length, flat[j].n.length); if (m >= 3 && flat[j].n.slice(0, m) === w.slice(0, m)) { pos = j; break; } }
+    if (pos < 0) { pos = Math.min(flat.length - 1, Math.max(last + 1, Math.round(k / items.length * flat.length))); }
+    last = pos; out.push({ at: flat[pos].i === 0 ? flat[pos].sid : `${flat[pos].sid}#${flat[pos].i}`, dt: 0.15 });
+  });
+  return out;
+}
 function autoEvents(type, p, sents) {
   const ev = [], s1 = sents[0].sid, n = (a) => (a || []).length;
   const seq = (cnt, mk) => { for (let k = 0; k < cnt; k++) ev.push({ at: spread(sents, k / cnt), ...mk(k) }); };
   const targetOf = (it, k) => (it && typeof it === 'object' && it.id ? it.id : k + 1);
-  if (type === 'checklist') seq(n(p.items), (k) => ({ do: 'tick', target: targetOf(p.items[k], k) }));
-  else if (type === 'steps-overview') seq(n(p.steps), (k) => ({ do: 'reveal', target: k + 1 }));
-  else if (type === 'summary') seq(n(p.points), (k) => ({ do: 'reveal', target: k + 1 }));
+  const timed = (list, mk) => { const a = itemAnchors(list, sents); list.forEach((it, k) => ev.push({ ...a[k], ...mk(k) })); };
+  if (type === 'checklist') { timed(p.items || [], (k) => ({ do: 'highlight', target: targetOf(p.items[k], k), dt: -0.35, dur: 0.6 })); timed(p.items || [], (k) => ({ do: 'tick', target: targetOf(p.items[k], k) })); }   // row lights up just before its word, then ticks   // one by one, on the word that names the item
+  else if (type === 'steps-overview') timed(p.steps || [], (k) => ({ do: 'reveal', target: k + 1, dt: -0.1 }));
+  else if (type === 'summary') timed(p.points || [], (k) => ({ do: 'reveal', target: k + 1, dt: -0.1 }));
   else if (type === 'picture-insert') { if (n(p.callouts)) seq(n(p.callouts), (k) => ({ do: 'callout', target: p.callouts[k].id })); else ev.push({ at: s1, do: 'zoom', zoom: 1.15, x: 0.5, y: 0.5 }); }
   else if (type === 'device-screen') {
     const sc = p.screen || {}, its = sc.items || sc.rows || [];
-    if (sc.kind === 'checklist' && its.length) seq(its.length, (k) => ({ do: 'tick', target: targetOf(its[k], k) }));
+    if (sc.kind === 'checklist' && its.length) timed(its, (k) => ({ do: 'tick', target: targetOf(its[k], k) }));
     else if (n(sc.messages)) seq(sc.messages.length, (k) => ({ do: 'reveal', target: sc.messages[k].id }));
     else if (n(sc.fields)) seq(sc.fields.length, (k) => ({ do: 'type', target: sc.fields[k].id }));
     else if (its.length) { const st = its.findIndex((i) => i && i.__star); const k = st < 0 ? 0 : st; ev.push({ at: s1, do: 'tap', target: targetOf(its[k], k) }); ev.push({ at: s1, dt: 0.2, do: 'highlight', target: targetOf(its[k], k), dur: 2 }); }
@@ -283,7 +299,12 @@ function autoEvents(type, p, sents) {
   else if (type === 'warning') ev.push({ at: s1, do: p.severity === 'danger' ? 'shake' : 'pulse' });
   else if (type === 'title-card') ev.push({ at: s1, dt: 0.5, do: 'reveal' });
   else if (type === 'machine') ev.push({ at: s1, do: 'pulse' });
-  else if (type === 'lineup') { const c = n(p.people) || 1; seq(c, (k) => ({ do: 'tick', target: (p.people && p.people[k] && p.people[k].id) || 'p' + (k + 1) })); ev.push({ at: sents[sents.length - 1].sid + '.end', dt: -0.3, do: 'count', n: c }); }
+  else if (type === 'lineup') {   // no ticks / count by default (they mean nothing): the leader talks sentence by sentence, the others nod in turn. Write do=..:tick / count only when the sentence is about checking people.
+    const c = n(p.people) || 4, lead = p.leader ? (p.leader.id || 'lead') : null;
+    const pid = (k) => (p.people && p.people[k] && p.people[k].id) || 'p' + (k + 1);
+    if (lead) sents.forEach((s) => ev.push({ at: s.sid, do: 'talk', who: lead })); else ev.push({ at: s1, do: 'talk', who: pid(0) });
+    for (let k = lead ? 0 : 1; k < c; k++) ev.push({ at: spread(sents, (k + 0.5) / c), do: 'nod', who: pid(k) });
+  }
   else {
     const hid = (p.props || []).filter((q) => q.hidden);
     if (n(p.cast)) ev.push({ at: s1, do: 'talk', who: p.cast[0].id });
@@ -297,7 +318,7 @@ export function expandPlan(ast, ctx = {}) {
   assignIds(ast);
   const errs = [...(ast.errs || [])], warns = [];
   const script = { lang: ast.lang || ctx.lang || null, sentences: [] };
-  if (!script.lang) errs.push('L1: no language: set "lang" in project.json (ask the user) or put a  lang nb  line in plan.txt');
+  if (!script.lang) errs.push('L1: no language: ask the user, then run: node ' + path.join(ROOT, 'scripts/set.mjs') + ' <project> lang=nb  (or put a  lang nb  line in plan.txt)');
   const scenes = []; let prevChip = null, marked = 0;
   const seenS = new Set(), seenSc = new Set();
   let prevStep = null;
@@ -333,7 +354,7 @@ export function expandPlan(ast, ctx = {}) {
       try {
         if (t.k === 'cast') { const { c, x, face } = parseCast(t.v ?? '', e); if (c.id) { const am = /^([a-z]+?)(\d*)$/.exec(c.id); if (!usedIds.has(c.id) && !(am && ROLE[am[1]] && cast.some((q) => q.c.id === c.id))) usedIds.add(c.id); else c.id = uniq(c.id); } cast.push({ c, x, face }); }
         else if (t.k === 'prop') { const q = parseProp(t.v ?? '', e); q.id = q.id === null ? uniq(q.kind) : (usedIds.add(q.id), q.id); props.push(q); }
-        else if (t.k === 'msg') { const m = /^(me|them):([\s\S]*)$/.exec(t.v || ''); if (!m) e('msg needs me:"text" or them:"text"'); else msgs.push({ id: 'm' + (msgs.length + 1), from: m[1], text: unq(m[2]) }); }
+        else if (t.k === 'msg') { const m = /^(me|them)(?:=([^:@"]+))?(?:@(\d{1,2}[:.]\d{2}))?:([\s\S]*)$/.exec(t.v || ''); if (!m) e('msg needs me:"text" or them:"text" (optional sender and time: them=Kari@09:12:"text")'); else msgs.push({ id: 'm' + (msgs.length + 1), from: m[1], ...(m[2] ? { name: m[2].trim() } : {}), ...(m[3] ? { time: m[3].replace('.', ':') } : {}), text: unq(m[4]) }); }
         else if (t.k === 'field') { const i = (t.v || '').indexOf(':'); const parts = splitTop(t.v || '', ':'); if (parts.length < 2) e('field needs Label:Value'); else fields.push({ id: 'f' + (fields.length + 1), label: unq(parts[0]), value: unq(parts.slice(1).join(':')) }); void i; }
         else if (t.k === 'do') doToks.push(t);
         else if (t.k === 'people') { const nn = Number(t.v); if (Number.isInteger(nn)) p.people = Array.from({ length: nn }, () => ({})); else p.people = coerce(t.v); }
@@ -481,7 +502,7 @@ function sceneToAst(sc, sids, mode, prevChip) {
   }
   if (p.screen && typeof p.screen === 'object') {
     const s = p.screen;
-    if (Array.isArray(s.messages) && s.messages.every((m, i) => m.id === 'm' + (i + 1) && ['me', 'them'].includes(m.from) && typeof m.text === 'string' && Object.keys(m).length === 3)) { s.messages.forEach((m) => T('msg', `${m.from}:${JSON.stringify(m.text)}`)); delete s.messages; }
+    if (Array.isArray(s.messages) && s.messages.every((m, i) => m.id === 'm' + (i + 1) && ['me', 'them'].includes(m.from) && typeof m.text === 'string' && Object.keys(m).every((k) => ['id', 'from', 'text', 'name', 'time'].includes(k)) && (!m.name || /^[^:@"=]+$/.test(m.name)) && (!m.time || /^\d{1,2}:\d{2}$/.test(m.time)))) { s.messages.forEach((m) => T('msg', `${m.from}${m.name ? '=' + m.name : ''}${m.time ? '@' + m.time : ''}:${JSON.stringify(m.text)}`)); delete s.messages; }
     if (Array.isArray(s.fields) && s.fields.every((f, i) => f.id === 'f' + (i + 1) && typeof f.label === 'string' && typeof f.value === 'string' && Object.keys(f).length === 3)) { s.fields.forEach((f) => T('field', `${JSON.stringify(f.label)}:${JSON.stringify(f.value)}`)); delete s.fields; }
     if (typeof s.kind === 'string' && bareOk(s.kind)) { T('screen', s.kind); delete s.kind; }
   }

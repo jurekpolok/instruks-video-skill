@@ -26,27 +26,41 @@ const sh = I.sh;
 
 // -------------------------------------------------- device + screens
 const DEV = { phone: { w: 470, h: 820, sw: 470, sh: 820 }, tablet: { w: 980, h: 700, sw: 980, sh: 700 }, laptop: { w: 1060, h: 640, sw: 1060, sh: 640 } };
+// shared app chrome: status strip (time, signal, battery), title bar with avatar dot and subtitle; returns the bar height
+function appBar(sp, w, h, t, sub) {
+  const bar = Math.min(150, h * .17); fillRR(C.green, 0, 0, w, bar, 0); fillRR('rgba(0,0,0,0.12)', 0, 0, w, 30, 0);
+  txt('09:41', 24, 16, 17, 'rgba(255,255,255,0.9)', 800, 'left', 'middle');
+  for (let i = 0; i < 3; i++) fillRR('rgba(255,255,255,0.85)', w - 96 + i * 8, 22 - i * 4, 5, 6 + i * 4, 1); fillRR('rgba(255,255,255,0.9)', w - 60, 10, 34, 15, 4); fillRR(C.hivis, w - 57, 13, 22, 9, 2);
+  const ty = 30 + (bar - 30) / 2; circ('rgba(255,255,255,0.28)', 46, ty, Math.min(26, (bar - 30) * .32));
+  if (sp.title) { const x0 = 90, sz = fit(sp.title, w - x0 - 30, Math.min(40, bar * .3), 800); txt(sp.title, x0, ty - (sub ? 11 : 0) + 1, sz, '#fff', 800, 'left', 'middle'); }
+  else fillRR('rgba(255,255,255,0.3)', 90, ty - 8, 180, 14, 7);
+  if (sub) txt(sub, 90, ty + 20, 20, 'rgba(255,255,255,0.78)', 700, 'left', 'middle');
+  return bar;
+}
+function tabBar(w, h) { const th = 70; fillRR('#ffffff', 0, h - th, w, th, 0); fillRR('rgba(15,42,31,0.08)', 0, h - th, w, 3, 0); for (let i = 0; i < 4; i++) { const cx = w * (i + .5) / 4; circ(i === 0 ? C.green : '#c9d6cf', cx, h - th / 2 - 5, 13); fillRR(i === 0 ? C.green : '#d4ded9', cx - 20, h - 16, 40, 5, 2.5); } return th; }
+const ghostRow = (x, y, w, h, a) => { ctx.save(); ctx.globalAlpha = a; fillRR('#ffffff', x, y, w, h, 20); circ('#dde8e2', x + 20 + h * .3, y + h / 2, h * .26); fillRR('#dde8e2', x + 40 + h * .6, y + h * .3, (w - 120 - h) * .55, 12, 6); fillRR('#e8f0ec', x + 40 + h * .6, y + h * .55, (w - 120 - h) * .36, 10, 5); ctx.restore(); };
 function screenRows(S, sp, w, h, t, layout) {
-  const kind = sp.kind || 'checklist';
-  const hdrH = Math.min(120, h * .15), items = sp.items || sp.rows || [];
-  fillRR('#f4faf7', 0, 0, w, h, 0); fillRR(C.green, 0, 0, w, hdrH, 0);
-  if (sp.title) txt(sp.title, 36, hdrH / 2 + 2, fit(sp.title, w - 80, Math.min(40, hdrH * .36), 800), '#fff', 800, 'left', 'middle');
-  else { fillRR('rgba(255,255,255,0.3)', 36, hdrH / 2 - 8, 180, 14, 7); }
-  const n = Math.max(1, items.length), btnH = sp.button ? 104 : 0, avail = h - hdrH - btnH - 36, rowH = Math.min(112, avail / n), gap = 14;
-  layout.rows = [];
+  const kind = sp.kind || 'checklist', items = sp.items || sp.rows || [];
+  fillRR('#f1f7f4', 0, 0, w, h, 0);
+  const hdrH = appBar(sp, w, h, t, sp.subtitle), tabH = sp.button ? 0 : 70, btnH = sp.button ? 104 : 0, top = hdrH + 12;
+  const minRows = h > 700 ? 6 : h > 500 ? 5 : 4, nRows = Math.max(items.length, minRows), avail = h - top - btnH - tabH - 12, rowH = Math.min(124, avail / nRows), gap = 12;
+  layout.rows = []; layout.hdrH = hdrH;
+  for (let i = items.length; i < nRows; i++) ghostRow(24, top + i * rowH, w - 48, rowH - gap, 0.6);   // filler rows: a screen is never mostly empty
   items.forEach((it, i) => {
-    const text = typeof it === 'string' ? it : it.text, y = hdrH + 18 + i * rowH, k = appear(S, it.id, i, t, 0.12), tk = tickK(S, it.id, i, t), pop = outBack(tk, 1.6);
+    const text = typeof it === 'string' ? it : it.text, y = top + i * rowH, k = appear(S, it.id, i, t, 0.12), tk = tickK(S, it.id, i, t), pop = outBack(tk, 1.6);
     const hl = S.events.find(e => e.do === 'highlight' && hit(e, it.id, i)), hv = hl ? win(t, hl.T, hl.T + hl.dur, 0.2) : 0;
     layout.rows.push({ x: w / 2, y: y + (rowH - gap) / 2, w, h: rowH - gap });
-    if (k <= 0.01) return;
+    if (k <= 0.01) { ghostRow(24, y, w - 48, rowH - gap, 0.6); return; }
     ctx.save(); ctx.globalAlpha = clamp(k); ctx.translate((1 - k) * 40, 0);
     fillRR('rgba(15,42,31,0.08)', 24, y + 5, w - 48, rowH - gap, 22); fillRR(tk > 0.3 ? '#e3f4ec' : hv > 0.1 ? '#fff6c2' : '#ffffff', 24, y, w - 48, rowH - gap, 22);
-    const r = Math.min(30, (rowH - gap) * .32), cx = 24 + 20 + r;
+    const r = Math.min(30, (rowH - gap) * .32), cx = 24 + 20 + r, cy = y + (rowH - gap) / 2;
     if (kind === 'checklist') {
-      circ(tk > 0.05 ? C.green2 : '#ffffff', cx, y + (rowH - gap) / 2, r); if (tk <= 0.05) { stroke(C.steel3, 5); ctx.beginPath(); ctx.arc(cx, y + (rowH - gap) / 2, r - 1, 0, 7); ctx.stroke(); }
-      if (tk > 0.05) { stroke('#fff', 7); const cy = y + (rowH - gap) / 2; ctx.beginPath(); ctx.moveTo(cx - 14, cy); ctx.lineTo(cx - 4, cy + 12); ctx.lineTo(cx + 16, cy - 12 + (1 - pop) * 4); ctx.stroke(); }
-    } else I.icon(it.icon || 'info', cx, y + (rowH - gap) / 2, r, pc(it.color) === C.green ? C.green : pc(it.color));
-    const tx = cx + r + 22, sz = fit(text, w - tx - 50, Math.min(30, rowH * .32), 700); txt(text, tx, y + (rowH - gap) / 2 + 2, sz, C.ink, 700, 'left', 'middle');
+      circ(tk > 0.05 ? C.green2 : '#ffffff', cx, cy, r); if (tk <= 0.05) { stroke(C.steel3, 5); ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, 7); ctx.stroke(); }
+      if (tk > 0.05) { stroke('#fff', 7); ctx.beginPath(); ctx.moveTo(cx - 14, cy); ctx.lineTo(cx - 4, cy + 12); ctx.lineTo(cx + 16, cy - 12 + (1 - pop) * 4); ctx.stroke(); }
+    } else I.icon(it.icon || 'info', cx, cy, r, pc(it.color) === C.green ? C.green : pc(it.color));
+    const tx = cx + r + 22, sub = typeof it === 'object' ? it.sub : null, sz = fit(text, w - tx - 90, Math.min(32, rowH * .32), 700); txt(text, tx, cy + (sub ? -10 : 2), sz, C.ink, 700, 'left', 'middle');
+    if (sub) txt(sub, tx, cy + 20, 20, C.steelDD, 600, 'left', 'middle'); else fillRR('#e3ece7', tx, cy + sz * .75, Math.min(w - tx - 120, 160 + text.length * 5), 8, 4);   // secondary line (skeleton)
+    stroke('#b6c4bd', 5); ctx.beginPath(); ctx.moveTo(w - 62, cy - 12); ctx.lineTo(w - 48, cy); ctx.lineTo(w - 62, cy + 12); ctx.stroke();   // chevron
     ctx.restore();
   });
   if (sp.button) {
@@ -56,7 +70,7 @@ function screenRows(S, sp, w, h, t, layout) {
     ctx.save(); ctx.translate(w / 2, by); ctx.scale(sc, sc);
     fillRR('rgba(15,42,31,0.2)', -w / 2 + 36 + 5, -40 + 8, w - 72, 80, 40); fillRR(bp > 0.2 ? C.dgreen : C.green, -w / 2 + 36, -40, w - 72, 80, 40);
     txt(sp.button, 0, 2, fit(sp.button, w - 130, 30, 800), '#fff', 800); ctx.restore();
-  }
+  } else tabBar(w, h);
 }
 function screenForm(S, sp, w, h, t, layout) {
   fillRR('#f4faf7', 0, 0, w, h, 0); const hdrH = Math.min(120, h * .15); fillRR(C.green, 0, 0, w, hdrH, 0); txt(sp.title || '', 36, hdrH / 2 + 2, fit(sp.title || '', w - 80, 38, 800), '#fff', 800, 'left', 'middle');
@@ -72,13 +86,31 @@ function screenForm(S, sp, w, h, t, layout) {
   });
   if (sp.button) { const press = S.events.find(e => e.do === 'press'); const bp = press ? win(t, press.T, press.T + 0.4, 0.1) : 0; layout.button = { x: w / 2, y: h - 62, w: w - 72, h: 80 }; fillRR(bp > .2 ? C.dgreen : C.green, 36, h - 102, w - 72, 80, 40); txt(sp.button, w / 2, h - 60, fit(sp.button, w - 130, 30, 800), '#fff', 800); }
 }
+const T_INPUT = { nb: 'Skriv en melding', no: 'Skriv en melding', en: 'Type a message', sv: 'Skriv ett meddelande', da: 'Skriv en besked', de: 'Nachricht schreiben', fr: 'Écrire un message', nl: 'Typ een bericht', es: 'Escribe un mensaje', it: 'Scrivi un messaggio', pt: 'Escreva uma mensagem', pl: 'Napisz wiadomość', fi: 'Kirjoita viesti' };
 function screenMessage(S, sp, w, h, t, layout) {
-  fillRR('#eaf4ef', 0, 0, w, h, 0); const hdrH = Math.min(110, h * .14); fillRR(C.green, 0, 0, w, hdrH, 0); txt(sp.title || '', 36, hdrH / 2 + 2, fit(sp.title || '', w - 80, 36, 800), '#fff', 800, 'left', 'middle');
-  const ms = sp.messages || []; layout.rows = []; let y = hdrH + 24;
-  ms.forEach((m, i) => { const k = appear(S, m.id, i, t, 0.5), me = m.from !== 'them', lines = wrap(m.text, w * .6, 38), bh = 36 + lines.length * 50, bw = Math.min(w * .84, Math.max(...lines.map(l => { ctx.font = '700 38px Cap'; return ctx.measureText(l).width; })) + 50);
+  fillRR('#e6f1ec', 0, 0, w, h, 0); const hdrH = appBar(sp, w, h, t, sp.subtitle || (S.lang === 'en' ? 'online' : S.lang === 'nb' || S.lang === 'no' ? 'aktiv nå' : ''));
+  const inH = 84, ms = sp.messages || [], bot = h - inH - 18; layout.rows = []; layout.hdrH = hdrH;
+  // input bar: field + send button, always visible
+  fillRR('#ffffff', 0, h - inH - 10, w, inH + 10, 0); fillRR('rgba(15,42,31,0.08)', 0, h - inH - 10, w, 3, 0);
+  fillRR('#eef4f1', 22, h - inH + 4, w - 120, 58, 29); txt(T_INPUT[String(S.lang || 'en').slice(0, 2)] || T_INPUT.en, 48, h - inH + 33, 24, '#93a59c', 600, 'left', 'middle'); circ(C.green, w - 52, h - inH + 33, 31); poly('#ffffff', [[w - 64, h - inH + 20], [w - 36, h - inH + 33], [w - 64, h - inH + 46], [w - 60, h - inH + 33]]);
+  // measure: bubbles get the width and font size that fill the thread; older context bubbles (grey) stand above when the thread is short
+  const maxBW = w * .86, sizeFor = (m) => { const L = String(m.text || '').length; return L <= 24 ? 48 : L <= 50 ? 42 : L <= 90 ? 36 : 32; };
+  const meas = ms.map((m) => { let sz = sizeFor(m), lines = wrap(m.text, maxBW - 56, sz); while (sz > 20 && lines.some(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width > maxBW - 56; })) { sz -= 2; lines = wrap(m.text, maxBW - 56, sz); }   // long words shrink the font instead of overflowing
+    const bw = Math.min(maxBW, Math.max(...lines.map(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width; }), 150) + 56), bh = 36 + 30 + lines.length * (sz * 1.22) + 14; return { m, sz, lines, bw, bh }; });
+  const ghosts = []; let need = meas.reduce((a, q) => a + q.bh + 16, 0); const room = bot - hdrH - 20;
+  for (let g = 0; g < 3 && need + 90 * (ghosts.length + 1) < room * .8; g++) ghosts.push(g);
+  const total = need + ghosts.length * 106, scale = total > room ? room / total : 1;
+  let y = hdrH + 18 + Math.max(0, (room - total * scale) * 0);
+  ghosts.forEach((g, gi) => { const me = gi % 2 === 1, bw = w * (.5 - gi * .05); ctx.save(); ctx.globalAlpha = .6; fillRR(me ? '#cfe9dc' : '#ffffff', me ? w - 24 - bw : 24, y, bw, 78, 22); fillRR(me ? '#b3d8c5' : '#dde8e2', (me ? w - 24 - bw : 24) + 22, y + 24, bw * .7, 12, 6); fillRR(me ? '#b3d8c5' : '#e8f0ec', (me ? w - 24 - bw : 24) + 22, y + 46, bw * .45, 10, 5); ctx.restore(); y += 94; });
+  meas.forEach((q, i) => { const { m, sz, lines, bw, bh } = q, k = appear(S, m.id, i, t, 0.5), me = m.from !== 'them', bx = me ? w - 24 - bw : 24, name = m.name || (me ? (S.lang === 'en' ? 'You' : S.lang === 'sv' ? 'Du' : 'Deg') : sp.title || ''), time = m.time || `09:${String(12 + i * 3).padStart(2, '0')}`;
     layout.rows.push({ x: w / 2, y: y + bh / 2, w, h: bh });
-    if (k > 0.01) { ctx.save(); ctx.globalAlpha = clamp(k); const bx = me ? w - 24 - bw : 24; ctx.translate(0, (1 - k) * 24); fillRR('rgba(15,42,31,0.08)', bx + 3, y + 5, bw, bh, 22); fillRR(me ? '#d6f3e3' : '#ffffff', bx, y, bw, bh, 22); lines.forEach((l, j) => txt(l, bx + 25, y + 44 + j * 50, 38, C.ink, 700, 'left', 'middle')); const sk = S.events.find(e => e.do === 'press' || e.do === 'tick'); if (me && sk && t > sk.T) check(bx - 6, y + bh - 6, 20 * outBack(seg(t, sk.T, sk.T + .4), 1.6)); ctx.restore(); }
-    y += bh + 18; });
+    if (k > 0.01) { ctx.save(); ctx.globalAlpha = clamp(k); ctx.translate(0, (1 - k) * 24);
+      fillRR('rgba(15,42,31,0.08)', bx + 3, y + 5, bw, bh, 24); fillRR(me ? '#d2f1e2' : '#ffffff', bx, y, bw, bh, 24);
+      txt(name, bx + 26, y + 26, 21, me ? C.dgreen : C.blue, 800, 'left', 'middle');
+      lines.forEach((l, j) => txt(l, bx + 26, y + 36 + 26 + j * sz * 1.22, sz, C.ink, 700, 'left', 'middle'));
+      txt(time, bx + bw - 22, y + bh - 20, 19, '#8a9b93', 700, 'right', 'middle');
+      const sk = S.events.find(e => e.do === 'press' || e.do === 'tick'); if (me && sk && t > sk.T) check(bx - 6, y + bh - 6, 20 * outBack(seg(t, sk.T, sk.T + .4), 1.6)); ctx.restore(); }
+    y += bh + 16; });
 }
 function screenImage(S, sp, w, h, t, layout) {
   const im = S.env.images?.[sp.image];
@@ -151,7 +183,7 @@ export const checklist = {
     const p = S.params, items = p.items || []; bg(S);
     onFg(() => {
       const n = Math.max(1, items.length), rowH = Math.min(120, 700 / n), w = 1100, h = 140 + n * rowH + 40, x0 = (W - w) / 2, y0 = Math.max(60, (H - 170 - h) / 2 + 10), kIn = outBack(seg(t, S.sc.chipStart, S.sc.chipStart + .5), 1.0);
-      ctx.save(); ctx.translate(W / 2, y0 + h / 2); ctx.scale(kIn, kIn); ctx.translate(-W / 2, -(y0 + h / 2));
+      ctx.save(); ctx.translate(W / 2, y0 + h / 2 + Math.sin(t * 1.7) * 8); ctx.scale(kIn, kIn); ctx.translate(-W / 2, -(y0 + h / 2));   // gentle bob keeps a waiting card alive
       sh(x0, y0, w, h, 34, 14); fillRR('#ffffff', x0, y0, w, h, 34); fillRR(C.green, x0, y0, w, 110, [34, 34, 0, 0]); txt(p.title || '', x0 + 50, y0 + 56, fit(p.title || '', w - 100, 52, 800), '#fff', 800, 'left', 'middle');
       let done = 0;
       items.forEach((it, i) => {
@@ -288,7 +320,20 @@ export function drawCard(t, T0, kicker, title, sub, o = {}) {
   const bw = outCubic(seg(t, T0 + .75, T0 + 1.2)); fillRR('#ffffff', 160, 690, 260 * bw, 16, 8);
   if (sub) { const sk = clamp(seg(t, (o.subT ?? T0 + 1.2), (o.subT ?? T0 + 1.2) + .5)); ctx.save(); ctx.globalAlpha = sk; ctx.translate(0, (1 - sk) * 20); txt(sub, 160, 790, fit(sub, 1100, 50, 700), '#ffffff', 700, 'left', 'middle'); ctx.restore(); }
 }
+// title-card: a centred opener CARD on the scene background (kicker pill, title, accent bar, sub). Deliberately NOT the full-bleed left-aligned
+// green layout of the chapter card (drawCard), so a video with a chapter card and a title-card never shows the same screen twice.
+export function drawOpener(t, T0, kicker, title, sub, o = {}) {
+  const k = outBack(seg(t, T0, T0 + .6), 1.0), cw = 1260, ch = sub ? 520 : 440, x0 = (W - cw) / 2, y0 = (H - 170 - ch) / 2 + 30 + Math.sin(t * 1.1) * 3;
+  ctx.save(); ctx.translate(W / 2, y0 + ch / 2); ctx.scale(k, k); ctx.translate(-W / 2, -(y0 + ch / 2));
+  I.sh(x0, y0, cw, ch, 44, 16); fillRR('#ffffff', x0, y0, cw, ch, 44); fillRR(C.green, x0, y0, cw, 26, [44, 44, 0, 0]); circ(C.hivis, x0 + cw - 90, y0 + 90, 26); circ(C.mint, x0 + cw - 150, y0 + 70, 14); circ(C.mint, x0 + 90, y0 + ch - 80, 18);
+  const ku = outCubic(seg(t, T0 + .25, T0 + .7));
+  if (kicker) { ctx.save(); ctx.globalAlpha = ku; ctx.font = '800 30px Cap'; ctx.letterSpacing = '5px'; const kw = ctx.measureText(kicker).width + 70; ctx.letterSpacing = '0px'; fillRR(C.mint2, W / 2 - kw / 2, y0 + 70 + (1 - ku) * 18, kw, 60, 30); circ(C.green2, W / 2 - kw / 2 + 28, y0 + 100 + (1 - ku) * 18, 8); ctx.font = '800 30px Cap'; ctx.letterSpacing = '5px'; ctx.fillStyle = C.dgreen; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(kicker, W / 2 + 12, y0 + 102 + (1 - ku) * 18); ctx.letterSpacing = '0px'; ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'; ctx.restore(); }
+  const u = outBack(seg(t, T0 + .4, T0 + 1.0), 0.9), a = clamp(u * 2); ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - u) * 50); txt(title, W / 2, y0 + (sub ? 230 : 240), fit(title, cw - 140, 130, 800), C.ink, 800); ctx.restore();
+  const bw = outCubic(seg(t, T0 + .8, T0 + 1.3)); fillRR(C.hivis, W / 2 - 110 * bw, y0 + (sub ? 320 : 330), 220 * bw, 14, 7);
+  if (sub) { const sk = clamp(seg(t, (o.subT ?? T0 + 1.3), (o.subT ?? T0 + 1.3) + .5)); ctx.save(); ctx.globalAlpha = sk; ctx.translate(0, (1 - sk) * 20); txt(sub, W / 2, y0 + 410, fit(sub, cw - 160, 52, 700), C.steelDD, 700); ctx.restore(); }
+  ctx.restore();
+}
 export const titleCard = {
   prepare: (p, env) => base(p, env),
-  draw(S, t) { const e = S.events.find(e => e.do === 'reveal' || e.do === 'sub'); onFg(() => drawCard(t, S.sc.chipStart, S.params.kicker, S.params.title || '', S.params.sub, { subT: e ? e.T : undefined })); },
+  draw(S, t) { const e = S.events.find(e => e.do === 'reveal' || e.do === 'sub'); bg(S); onFg(() => drawOpener(t, S.sc.chipStart, S.params.kicker, S.params.title || '', S.params.sub, { subT: e ? e.T : undefined })); },
 };

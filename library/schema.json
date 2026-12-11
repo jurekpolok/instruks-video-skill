@@ -307,7 +307,8 @@
       "office",
       "warehouse",
       "outdoor",
-      "plain"
+      "plain",
+      "changing-room"
      ]
     },
     "cast": {
@@ -588,6 +589,10 @@
        }
       }
      }
+    },
+    "decor": {
+     "type": "boolean",
+     "description": "false = no kitchen/changing-room set dressing (counters, hood, racks, lockers)"
     }
    }
   },
@@ -604,7 +609,8 @@
       "office",
       "warehouse",
       "outdoor",
-      "plain"
+      "plain",
+      "changing-room"
      ]
     },
     "people": {
@@ -812,6 +818,10 @@
        }
       }
      }
+    },
+    "decor": {
+     "type": "boolean",
+     "description": "false = no kitchen/changing-room set dressing (counters, hood, racks, lockers)"
     }
    }
   },
@@ -1059,7 +1069,7 @@
       },
       "messages": {
        "type": "array",
-       "maxItems": 5,
+       "maxItems": 6,
        "items": {
         "type": "object",
         "required": [
@@ -1077,11 +1087,23 @@
          },
          "text": {
           "type": "string",
-          "maxLength": 60,
+          "maxLength": 140,
           "minLength": 1
+         },
+         "name": {
+          "type": "string",
+          "maxLength": 24
+         },
+         "time": {
+          "type": "string",
+          "maxLength": 6
          }
         }
        }
+      },
+      "subtitle": {
+       "type": "string",
+       "maxLength": 32
       }
      }
     },
@@ -1405,7 +1427,15 @@
      "description": "prop overrides: text, code, water"
     },
     "place": {
-     "type": "string"
+     "enum": [
+      "kitchen",
+      "corridor",
+      "office",
+      "warehouse",
+      "outdoor",
+      "plain",
+      "changing-room"
+     ]
     },
     "events": {
      "type": "array",
@@ -1466,6 +1496,28 @@
        }
       }
      }
+    },
+    "clock": {
+     "type": "string",
+     "description": "wall clock: \"H:MM\" static or \"H:MM>H:MM\" sweeping over the scene"
+    },
+    "timer": {
+     "type": "string",
+     "maxLength": 12,
+     "description": "label bubble on the clock (or machine), e.g. \"1 t\""
+    },
+    "door": {
+     "enum": [
+      "open",
+      "closed"
+     ],
+     "description": "a door beside the machine"
+    },
+    "x": {
+     "type": "number"
+    },
+    "decor": {
+     "type": "boolean"
     }
    }
   },

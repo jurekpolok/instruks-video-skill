@@ -24,7 +24,7 @@ Craft Docs: export the page as Markdown with assets (or zip). Read the one-line 
 
 ## 2. Ask the user: ONE message with all of this
 1. Narration language (never assume; nb, en, en-gb, de, nl, fr, es, it, pt, pl, sv, da, fi; only the installed ones work: `ls $SK/voices/*.onnx`). 2. Style: `flat-vector`, `sticker`, `blueprint`, `tech-line`, `paper-cutout` (previews in `$SK/docs/previews/`). 3. Voice: do not ask; the built-in free Piper voice is used. Only if env `ELEVENLABS_API_KEY` is set may you also offer `elevenlabs` as an optional extra (then ask for the voice id); never mention it otherwise. 4. Pace: `calm` (long pauses, much screen text), `normal`, `brisk`. 5. Rough length and anything to leave out. Mention the ingest WARN lines.
-Write the answers with `scene.mjs <project> style <name>`, `scene.mjs <project> pace <p>`, and `lang` in `project.json` (small edit, e.g. `"lang": "en"`; voice stays the Piper default). Do not continue until answered.
+Write the answers with ONE command, never sed or hand edits: `node $SK/scripts/set.mjs <project> lang=nb style=sticker pace=normal voice.engine=piper` (dot paths, JSON-typed values, prints the result; later changes of style/pace work the same). Do not continue until answered.
 
 ## 3. Plan (scripts write it, you do not)
 ```
@@ -32,6 +32,7 @@ node $SK/scripts/autoplan.mjs <project>      # rules, no AI: first plan.txt, sen
 node $SK/scripts/draft.mjs <project>         # one headless call (haiku/sonnet) rewrites ~ sentences, fixes types, validates
 ```
 `draft.mjs` prints the model, tokens and `validate OK`. On `DRAFT FALLBACK: edit plan.txt yourself` rewrite the `~` sentences yourself: read `$SK/library/DSL.md`, edit `plan.txt` with scene.mjs (`say`, `set`), 8-16 words per sentence, spoken language, numbers spelled as read aloud, product and menu names exactly as in the doc, no invented facts (ask when the doc is unclear).
+**VERBATIM MODE.** When the document is a finished reading script, or the user says the text must be read as written: use `node $SK/scripts/autoplan.mjs <project> --verbatim` and do NOT run `draft.mjs` (no rewriting). Sentences are the document's words (cut only at . ! ? ; and at a dash/comma when > 16 words or > 100 chars, numbers like "fire tusen" never split); nothing is invented (no intro, overview, summary, outro); the document title becomes the chapter card, clip headings become chips, headings marked "(leses ikke)" / "(kapittelkort ...)" are chips, never spoken. After every expand run `node $SK/scripts/verbatim-check.mjs <project>`: it must print `VERBATIM OK`; otherwise it prints the first differing words (fix with `scene.mjs say`, never reword). The autoplan is only a first draft: improve scene types with patches (device-screen with `msg=them=Name@09:12:"..."`, `machine clock="7:00>8:00" timer="1 t"`, `@kitchen`/`@changing-room`), keep every word.
 
 ## 4. Review the plan once, fix with patches
 Read `plan.txt` ONCE (it is the only text you read). Fix only what is wrong:
@@ -46,7 +47,7 @@ Every patch re-expands and prints what changed plus the stale steps. After bulk 
 node $SK/scripts/pace.mjs <project>      # reading holds + estimated length: tell the user; adjust if far from the wish
 node $SK/scripts/check.mjs <project>     # layout lint, exit 1 on problems. Works before voice (ESTIMATED timing, says so) and exact after voice; re-run it after step 5
 ```
-Order: expand -> pace -> check (optional here) -> voice -> check (exact) -> sheet. "frozen" lines on checklist/summary scenes with long reading holds are advisory. A `words ... need` line suggests a total `pauseAfter` (it replaces the automatic reading hold): `scene.mjs <project> set sc2.pauseAfter 3`.
+Order: expand -> (verbatim-check) -> pace -> check (optional here) -> voice -> check (exact) -> sheet. check.mjs hints only name events the scene type accepts. "frozen" lines on checklist/summary scenes with long reading holds are advisory. A `words ... need` line suggests a total `pauseAfter` (it replaces the automatic reading hold): `scene.mjs <project> set sc2.pauseAfter 3`.
 Existing project without plan.txt: `node $SK/scripts/dsl.mjs dump <project>` makes one from scenes.json + script.json.
 
 ## 5. Voice
@@ -85,4 +86,4 @@ The skill works with any model. The heavy text step (turning the document into s
 - Never print, log or store secrets. The ElevenLabs key is read only from env `ELEVENLABS_API_KEY`; one request per video, never retried in a loop. `draft.mjs` sends only the DSL spec, plan.txt, language and pace to the model.
 - Language, style and pace are the user's choice: always ask, never default silently. The voice is Piper unless the user has set ELEVENLABS_API_KEY and wants ElevenLabs.
 - If a script fails, read its one-line error, fix the input (plan.txt via patches), not the script. If setup problems persist, tell the user which tool is missing.
-- Do not touch `engine/`, `library/`, `styles/` unless the user asks for engine changes. `scenes.json`/`script.json` are generated: edit `plan.txt` only.
+- Lineups carry no ticks/counts unless you write `tick`/`count` events (only when the sentence checks people); checklist ticks follow the spoken words one by one. Do not touch `engine/`, `library/`, `styles/` unless the user asks for engine changes. `scenes.json`/`script.json` are generated: edit `plan.txt` only.

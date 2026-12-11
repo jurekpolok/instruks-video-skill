@@ -18,7 +18,7 @@ Words are the sentence split on spaces. Use word anchors to hit the exact spoken
 Targets: element ids you gave (cast, props, callouts, items, steps) or 1-based item numbers. Text labels in events <= 28 chars.
 
 ## step-person  (people doing an action at a place, with props)
-`params`: `place` kitchen|corridor|office|warehouse|outdoor|plain; `cast`[{id,role supervisor|volunteer|worker|office,seed,x 0..1,face left|right|front,scale,apron,gloves,hidden,look{skin,hair,hairStyle short|long|bald,beard,glasses,headwear net|cap|hardhat|none,shirt}}]; `props`[{id,kind,x,y,on,hidden,text,icon,color,state,scale,z,w,n,load,dirty}]; `events`.
+`params`: `place` kitchen|changing-room|corridor|office|warehouse|outdoor|plain (kitchen: hood, counters with dish racks and sink, plate trolley; changing-room: lockers, bench, hooks; both drawn as foreground set dressing so die-cut/draw-on styles show them; `decor:false` removes it); `cast`[{id,role supervisor|volunteer|worker|office,seed,x 0..1,face left|right|front,scale,apron,gloves,hidden,look{skin,hair,hairStyle short|long|bald,beard,glasses,headwear net|cap|hardhat|none,shirt}}]; `props`[{id,kind,x,y,on,hidden,text,icon,color,state,scale,z,w,n,load,dirty}]; `events`.
 Prop kinds: table desk crate plates cutlery cup glass apron gloves box bin extinguisher plant pallet chair whiteboard clipboard aid-kit alarm phone clock door exit-sign sign board icon machine coffee printer zone hang laptop. `on:"t1"` puts a prop on a table/desk. Wall items (sign, exit-sign, board, icon, clock, alarm, whiteboard) take `y` pixels (default ~300). `zone` = floor area (`w` px, `color`), `hang` = banner from the ceiling (`text`).
 Events: `walk-to`{who,x,dur} `point`{who,target} `pick-up`{who,target,hand} `put-down`{who,target,x|on} `hand-over`{who,to,target} `hold`{who,item,pose carry|front|photo|ear|chest} `release`{who} `tick`|`cross`{target} `talk`{who} `wave`|`nod`|`thumbs`{who} `work`{who,target} (rub/press/wipe) `label`{target,text,dur} `highlight`{target} `wear`{who,item apron|gloves} `state`{target,to on|off|running|open|closed|error} `show`|`hide`{target} `face`{who,dir|target} `pulse`{target} `camera`{zoom,x,y,dur}.
 ```json
@@ -30,14 +30,14 @@ Keep the bottom 170 px and top-left 420x120 px free (caption, chip). People are 
 
 ## lineup  (several people in a row with ticks / count)
 `params`: `place`, `people`[{id (default p1..),role,seed,look}], `leader`{id "lead",x,role}, `total`, `props`, `events`.
-Events as step-person plus `count`{n} (shows "n / total"). Example: `{"people":[{},{},{},{}],"leader":{"x":0.08},"events":[{"at":"s2#2","do":"tick","target":"p1"},{"at":"s2#5","do":"count","n":4}]}`
+Events as step-person plus `count`{n} (shows "n / total"). Default (no events written): the leader talks per sentence and the others nod in turn; `tick`/`count` appear ONLY when written. With a leader the people start at x 0.27 so nobody overlaps the leader. Example: `{"people":[{},{},{},{}],"leader":{"x":0.08},"events":[{"at":"s2#2","do":"tick","target":"p1"},{"at":"s2#5","do":"count","n":4}]}`
 
 ## checklist  (large animated tick list)
-`params`: `title`, `items` (strings or {id,text}, max 8), `events`: `tick`{target id|n} `highlight` `reveal`. Items without `reveal` events are visible from the start.
+`params`: `title`, `items` (strings or {id,text}, max 8), `events`: `tick`{target id|n} `highlight` `reveal`. Items without `reveal` events are visible from the start. Auto events (none written): each item highlights, then ticks on the first spoken word that matches it, so ticks come one by one.
 `{"title":"Before you start","items":["Gloves on","Machine off"],"events":[{"at":"s3#2","do":"tick","target":1}]}`
 
 ## device-screen  (phone | tablet | laptop with an app screen)
-`params`: `device`, `scale`, `x`, `screen`{kind checklist|rows|form|message|image, title, button, items[{id,text,icon,color}] | rows | fields[{id,label,value}] | messages[{id,from me|them,text}] | image "images/x.png"}, `events`.
+`params`: `device`, `scale`, `x`, `screen`{kind checklist|rows|form|message|image, title, subtitle, button, items[{id,text,icon,color,sub}] | rows | fields[{id,label,value}] | messages[{id,from me|them,name,time,text <= 140}] | image "images/x.png"} (always drawn with status bar, app bar, tab bar / input bar; short lists are padded with ghost rows, short threads with grey context bubbles; message text scales up to fill the bubble), `events`.
 Events: `tap`{target|x,y} `tick`{target} `press`{target:"button"} `highlight`{target} `label`{target,text,side} (callout beside the device) `reveal`{target} (item/message appears) `type`{target} (types field value) `zoom`{zoom,x,y}.
 `{"device":"phone","screen":{"kind":"rows","title":"Home","items":[{"id":"r1","text":"Report incident","icon":"warning"}]},"events":[{"at":"s2#2","do":"tap","target":"r1"}]}`
 Icons: warning stop fire firstaid phone info check clock photo lock mail user gear key run.
@@ -51,7 +51,7 @@ Icons: warning stop fire firstaid phone info check clock photo lock mail user ge
 `{"text":"STOP","icon":"stop","color":"red","events":[{"at":"s1#1","do":"shake"}]}`
 
 ## machine  (one big appliance with a state)
-`params`: `appliance` machine (dishwasher)|coffee|printer, `state`, `scale`, `machine`{text,code,water}, `events`: `state`{to on|off|running|open|closed|error} `label`{text} `highlight` `pulse` `tick`.
+`params`: `appliance` machine (dishwasher)|coffee|printer, `state`, `scale`, `place`, `machine`{text,code,water}, `clock` ("H:MM" static or "H:MM>H:MM" hands sweep over the scene), `timer` (bubble text, e.g. "1 t", on the clock), `door` open|closed, `events`: `state`{to on|off|running|open|closed|error} `label`{text} `highlight` `pulse` `tick`.
 `{"appliance":"printer","state":"on","events":[{"at":"s2","do":"state","to":"error"},{"at":"s2#3","do":"label","text":"Paper jam"}]}`
 
 ## warning  (alert card)
@@ -63,6 +63,7 @@ Icons: warning stop fire firstaid phone info check clock photo lock mail user ge
 `{"title":"Three steps","steps":["Open the app","Pick a type","Send"],"events":[{"at":"s1#2","do":"reveal","target":1},{"at":"s1#5","do":"reveal","target":2}]}`
 
 ## title-card
+Centred opener card (kicker pill, title, accent bar, sub) on the scene background. It is NOT the chapter card (full-bleed green, left-aligned): with a `chapter` header skip the title-card or use it for a different line.
 `params`: `kicker`, `title` (<= 26), `sub`, `events`: `reveal` (shows sub at that time). `{"kicker":"TRAINING","title":"Closing shift","sub":"Five minutes","events":[{"at":"s1#2","do":"reveal"}]}`
 
 ## On-screen text counted for the reading pause (scripts/pace.mjs)

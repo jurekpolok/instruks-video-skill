@@ -22,7 +22,7 @@ const S = '\x20', node = 'node ' + R + '/scripts/', py = R + '/.venv/bin/python 
 const steps = [];
 const add = (n, state, cmd) => steps.push({ n, state, cmd });
 add('ingest', (T.doc || proj.translation) ? 'done' : 'todo', `${node}ingest.mjs <source> --project ${P}`);
-add('choices', asks.length ? 'todo' : 'done', asks.length ? 'ASK the user: ' + asks.join(', ') + ' (+ voice, length), then edit project.json' : '');
+add('choices', asks.length ? 'todo' : 'done', asks.length ? 'ASK the user: ' + asks.join(', ') + ' (+ voice, length), then run: node ' + R + '/scripts/set.mjs ' + P + ' lang=nb style=sticker pace=normal voice.engine=piper (set only the missing keys)' : '');
 const marked = hasPlan ? (fs.readFileSync(planTxt, 'utf8').match(/\|\s*~/g) || []).length : 0;
 add('plan', !hasPlan ? 'todo' : T.plan < T.doc ? 'stale' : exp && !exp.ok ? 'stale' : marked ? 'todo' : 'done',
   !hasPlan || T.plan < T.doc ? `${node}autoplan.mjs ${P} && ${node}draft.mjs ${P}` : exp && !exp.ok ? `fix plan.txt (${exp.line}); ${node}dsl.mjs expand ${P}` : `${node}draft.mjs ${P}   (${marked} ~ sentences still need a spoken rewrite; if draft falls back, rewrite them with scene.mjs say)`);

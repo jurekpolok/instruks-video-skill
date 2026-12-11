@@ -4,6 +4,7 @@ import { person, genPerson, A, reach, reachW, lerpArm, walker, swing } from './p
 import * as P from './props.js';
 import * as I from './items.js';
 import { place } from './places.js';
+import { decorFor } from './decor.js';
 import { resolveEvents } from '../engine/timeline.js';
 
 // ---------------- prop registry ----------------
@@ -96,7 +97,7 @@ export function prepare(params, env, kind = 'step-person') {
   // cast
   let cast = params.cast || [];
   if (kind === 'lineup') {
-    const n = (params.people || []).length || 4, x0 = params.x0 ?? 0.18, x1 = params.x1 ?? 0.82;
+    const n = (params.people || []).length || 4, x0 = params.x0 ?? (params.leader ? 0.27 : 0.18), x1 = params.x1 ?? (params.leader ? 0.86 : 0.82);   // a leader at the left edge keeps a clear gap to person 1
     cast = (params.people || [{}, {}, {}, {}]).map((pp, i) => ({ id: pp.id || 'p' + (i + 1), role: pp.role || 'volunteer', seed: pp.seed ?? i + 1, look: pp.look, x: n > 1 ? x0 + (x1 - x0) * i / (n - 1) : 0.5, face: pp.face || 'front', apron: pp.apron, gloves: pp.gloves }));
     if (params.leader) cast.unshift({ id: params.leader.id || 'lead', role: params.leader.role || 'supervisor', seed: params.leader.seed ?? 9, look: params.leader.look, x: params.leader.x ?? 0.06, face: 'right' });
   }
@@ -205,7 +206,7 @@ const POSE = { carry: [64, -232], front: [70, -222], photo: [64, -372], ear: [50
 export function draw(S, t) {
   const fy = S.fy, P0 = S.params, items = [];
   // ---- background
-  onBg(() => { place(S.place, 0, {}); });
+  onBg(() => { place(S.place, 0, { decor: P0.decor }); });
   // prop frames
   S.pframes = {};
   const order = S.props.slice().sort((a, b) => hostDepth(S, a) - hostDepth(S, b));
@@ -215,6 +216,7 @@ export function draw(S, t) {
   for (const c of S.cast) { const f = actorFrame(S, c, t); af[c.id] = f; S.frames[c.id] = { x: f.x, s: c.s }; }
   // back props
   onFg(() => {
+    if (P0.decor !== false) for (const d of decorFor(S.place, fy)) scope({ id: 'decor-' + d.id, kind: 'decor', x: (d.box[0] + d.box[2]) / 2, bb: d.box, floor: false, zone: null, box: d.box, T0: null }, d.draw);   // set dressing (kitchen counters/hood/racks, changing-room lockers/bench), library/decor.js
     for (const p of S.props) {
       const f = S.pframes[p.id]; if (!f || f.holder || p.z === 'front') continue;
       drawProp(S, p, f, t);
@@ -348,6 +350,14 @@ export const lineup = { prepare: (p, env) => prepare(p, env, 'lineup'), draw, ca
 // machine: one big appliance, states + labels (wrapper around the actor engine)
 export const machine = {
   prepare: (p, env) => {
-    const kind = p.appliance || 'machine', pr = { id: 'machine', kind, scale: p.scale ?? (kind === 'machine' ? 1.5 : 1.8), x: p.x ?? 0.5, state: p.state || 'on', ...(p.machine || {}) };
-    return prepare({ place: p.place || 'plain', cast: [], props: [pr], events: (p.events || []).map(e => ({ target: 'machine', ...e })) }, env, 'step-person');
+    const kind = p.appliance || 'machine', extra = !!(p.clock || p.door), dur = Math.max(2, (env.sc.t1 || 0) - (env.sc.t0 || 0)) || 8;
+    const pr = { id: 'machine', kind, scale: p.scale ?? (kind === 'machine' ? 1.5 : 1.8), x: p.x ?? (extra ? 0.6 : 0.5), state: p.state || 'on', ...(p.machine || {}) };
+    const props = [pr], events = (p.events || []).map(e => ({ target: 'machine', ...e }));
+    if (p.clock) {   // wall clock with hands: "7:00" static, "7:00>8:00" sweeps over the scene
+      const [a, b] = String(p.clock).split('>').map(x => { const m = /(\d{1,2})[:.](\d{2})/.exec(x); return m ? +m[1] * 60 + +m[2] : null; }), a0 = a ?? 600, span = b == null ? 0 : (b - a0 + 1440) % 1440;
+      props.push({ id: 'clock', kind: 'clock', x: p.door ? 0.3 : 0.2, y: 330, r: 120, hour: Math.floor(a0 / 60) % 12, minute: a0 % 60, speed: span / dur });
+    }
+    if (p.door) props.push({ id: 'door', kind: 'door', x: 0.9, state: p.door === 'open' ? 'open' : 'closed' });
+    if (p.timer) events.push({ at: 'scene', dt: 0.5, do: 'label', target: p.clock ? 'clock' : 'machine', text: String(p.timer), dur: 60, size: 56 });
+    return prepare({ place: p.place || 'plain', decor: p.decor, cast: [], props, events }, env, 'step-person');
   }, draw, camera };

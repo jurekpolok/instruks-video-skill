@@ -3,13 +3,20 @@ import { ctx, W, H, FY, C, fillRR, circ, ell, poly, line, stroke, rng, mod } fro
 import * as P from './props.js';
 import { plant, whiteboard, pallet, box, sh } from './items.js';
 
-export const PLACES = ['kitchen', 'corridor', 'office', 'warehouse', 'outdoor', 'plain'];
+export const PLACES = ['kitchen', 'corridor', 'office', 'warehouse', 'outdoor', 'plain', 'changing-room'];
 const grad = (y0, y1, a, b) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; };
 function windowBox(x, y, w, h) { fillRR('#ffffff', x - 12, y - 12, w + 24, h + 24, 26); fillRR('#dff0f7', x, y, w, h, 18); circ('rgba(255,255,255,0.7)', x + w * .3, y + h * .55, 26); circ('rgba(255,255,255,0.7)', x + w * .42, y + h * .48, 36); fillRR('#ffffff', x + w / 2 - 6, y, 12, h, 0); fillRR('#ffffff', x, y + h / 2 - 6, w, 12, 0); }
 
 export function place(name, cam = 0, o = {}) {
   const fy = o.fy || FY;
-  if (name === 'kitchen' || name === 'corridor') { P.bgRoom(cam, name, { fy, ...o }); P.floor(cam, name, fy); return { fy }; }
+  if (name === 'kitchen' || name === 'corridor') { P.bgRoom(cam, name, { fy, ...(name === 'kitchen' && o.decor !== false ? { noHood: true } : {}), ...o }); P.floor(cam, name, fy); return { fy }; }   // kitchen: the hood, counters and racks come from library/decor.js (die-cut friendly)
+  if (name === 'changing-room') {   // wall, tiled floor, window; lockers / bench / hooks come from library/decor.js
+    ctx.fillStyle = '#e9f1ee'; ctx.fillRect(0, 0, W, fy + 4); grad(0, 520, 'rgba(255,255,255,0)', 'rgba(190,215,205,0.3)'); ctx.fillRect(0, 0, W, 520);
+    windowBox(1360 - cam * .3, 110, 300, 200); ctx.fillStyle = '#cfe0d8'; ctx.fillRect(0, fy - 90, W, 94);
+    ctx.fillStyle = '#e9e1cc'; ctx.fillRect(0, fy, W, H - fy); ctx.fillStyle = '#ddd3b8'; ctx.fillRect(0, fy, W, 16);
+    stroke('#ddd3b8', 3); for (let x = -300 - mod(cam, 300); x < W + 400; x += 240) line(x + 100, fy + 16, x - 80, H);
+    return { fy };
+  }
   if (name === 'office') {
     ctx.fillStyle = '#eef2f4'; ctx.fillRect(0, 0, W, fy + 4);
     grad(0, 600, 'rgba(255,255,255,0)', 'rgba(195,215,230,0.35)'); ctx.fillRect(0, 0, W, 600);

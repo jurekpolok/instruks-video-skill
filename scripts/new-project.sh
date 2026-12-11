@@ -16,4 +16,5 @@ cat > "$P/project.json" <<JSON
   "fps": 30
 }
 JSON
-echo "created $P"
+D="$(cd "$(dirname "$0")" && pwd)"
+echo "created $P  (next: node $D/set.mjs $P lang=nb style=sticker pace=normal voice.engine=piper)"

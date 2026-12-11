@@ -20,6 +20,17 @@ const CAP_Y = H - 144, CAP_X0 = 260, CAP_X1 = W - 260, CHIP_X = 420, CHIP_Y = 12
 const RATE = { calm: 2.5, normal: 3, brisk: 3.5 }[proj.pace || 'normal'] || 3;
 const MINSCENE = (() => { try { return JSON.parse(fs.readFileSync(new URL('./pace.json', import.meta.url), 'utf8'))[proj.pace || 'normal'].min_scene; } catch { return 3; } })();
 const sceneById = Object.fromEntries(plan.scenes.map(s => [s.id, s]));
+// events each scene type accepts (library/schema.json), so a hint never recommends something validate.mjs rejects
+const SCHEMA = JSON.parse(fs.readFileSync(new URL('../library/schema.json', import.meta.url), 'utf8')), DEFN = { 'step-person': 'stepPerson', lineup: 'lineup', checklist: 'checklist', 'device-screen': 'deviceScreen', 'picture-insert': 'pictureInsert', 'sign-label': 'signLabel', machine: 'machine', warning: 'warning', 'steps-overview': 'stepsOverview', summary: 'summary', 'title-card': 'titleCard' };
+const allowedEvents = ty => SCHEMA.definitions?.[DEFN[ty]]?.properties?.events?.items?.properties?.do?.enum || [];
+const PREFER = ['highlight', 'tap', 'reveal', 'tick', 'label', 'callout', 'pulse', 'shake', 'talk', 'nod', 'camera', 'zoom'];
+function motionHint(sc) {
+  const ty = sceneById[sc]?.type, al = allowedEvents(ty), dense = onScreenWords(sceneById[sc]) >= 6;
+  let pick = PREFER.filter(e => al.includes(e) && !(dense && (e === 'zoom' || e === 'camera')));
+  pick = pick.slice(0, 3); if (!pick.length) pick = al.slice(0, 3);
+  const zoomy = pick.some(e => e === 'zoom' || e === 'camera');
+  return `add one of the events this scene type accepts (${pick.join('/')}) inside it, spread the events over the sentence words, or shorten the scene (split sentences)${zoomy ? '; a zoom/camera event can push text under the caption, so re-run check.mjs afterwards' : ''}`;
+}
 
 const problems = [], seen = new Set();
 const P = (sc, t, key, msg, fix) => { const k = sc + '|' + key; if (seen.has(k)) return; seen.add(k); problems.push(`${sc} ${t == null ? '' : 't=' + t.toFixed(1) + ' '}${msg}  -> fix: ${fix}`); };
@@ -102,11 +113,11 @@ try {
     let runStart = sigs[0]?.[0];
     for (let i = 1; i <= sigs.length; i++) {
       const still = i < sigs.length && moved(sigs[i - 1][1], sigs[i][1]) <= 2;
-      if (!still) { const runEnd = sigs[i - 1][0]; if (runEnd - runStart >= FROZEN_S) P(sc.id, runStart, 'frozen' + runStart, `frozen: nothing moves from t=${runStart.toFixed(1)} to ${runEnd.toFixed(1)} (${(runEnd - runStart).toFixed(1)} s)`, `add an event inside it (pulse/highlight/tick/label/camera zoom), spread the events over the sentence words, or shorten the scene (split sentences)`); if (i < sigs.length) runStart = sigs[i][0]; }
+      if (!still) { const runEnd = sigs[i - 1][0]; if (runEnd - runStart >= FROZEN_S) P(sc.id, runStart, 'frozen' + runStart, `frozen: nothing moves from t=${runStart.toFixed(1)} to ${runEnd.toFixed(1)} (${(runEnd - runStart).toFixed(1)} s)`, motionHint(sc.id)); if (i < sigs.length) runStart = sigs[i][0]; }
     }
   }
   const secs = ((Date.now() - t0wall) / 1000).toFixed(1);
   const n = problems.length; problems.slice(0, MAX).forEach(l => console.log(l)); if (n > MAX) console.log(`... +${n - MAX} more (fix these first, then re-run)`);
-  console.log(n ? `CHECK ${n} problem${n > 1 ? 's' : ''}` : 'CHECK OK', `(${info.length} scenes, ${secs}s)`);
+  console.log(n ? `CHECK ${n} problem${n > 1 ? 's' : ''}` : 'CHECK OK', `(${info.length} scenes checked in ${secs} s)`);
   process.exitCode = n ? 1 : 0;
 } finally { await eng.close(); if (estimated) fs.rmSync(tPath, { force: true }); }
