@@ -13,7 +13,7 @@ window.ready = (async () => {
   const theme = await loadTheme(styleName, G.C);
   const { SCENE_TYPES } = await import('/library/scenes.js');
   const { drawCard } = await import('/library/ui.js');
-  await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 40px Cap`)));
+  await Promise.all([600, 700, 800].map(w => Promise.all([document.fonts.load(`${w} 40px Cap`), document.fonts.load(`${w} 40px Cap`, 'ąłŻ')])));
   const scenes = scenesDoc.scenes, tl = buildTimeline(scenes, timing, scenesDoc.chapter);
   // images
   const names = new Set(); (function walk(o) { if (typeof o === 'string') { if (/\.(png|jpe?g|webp|svg|gif)$/i.test(o)) names.add(o); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); })(scenes.map(s => s.params));

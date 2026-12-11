@@ -36,3 +36,17 @@ console.log('STATUS ' + name + ': ' + steps.map((s) => `${s.n}=${s.state}`).join
 const next = steps.find((s) => s.state !== 'done');
 if (next) console.log(`NEXT (${next.n}${next.state === 'stale' ? ', stale' : ''}): ${next.cmd}`);
 else console.log(notes ? `NEXT: ${node}notes.mjs ${P}  (revise, then re-run only stale steps)` : `NEXT: ${node}review.mjs ${P}`);
+
+// language siblings: <name>-<lang> projects next to this one (made by translate.mjs), or the source project when this one is a translation
+try {
+  const parent = path.dirname(P), base = proj.translation?.from || name, sibs = [];
+  for (const d of fs.readdirSync(parent)) {
+    const pj = path.join(parent, d, 'project.json'); if (d === path.basename(P) || !fs.existsSync(pj)) continue;
+    let o; try { o = JSON.parse(fs.readFileSync(pj, 'utf8')); } catch { continue; }
+    if (d !== base && o.translation?.from !== base) continue;
+    const m = (f) => { try { return fs.statSync(path.join(parent, d, f)).mtimeMs; } catch { return 0; } };
+    const fin = m('out/' + (o.name || d) + '.mp4'), tim = m('timing.json'), pl = m('plan.txt');
+    sibs.push(`${d} (${o.lang}): ${!fin ? (tim ? 'voiced, not rendered' : pl ? 'plan only' : 'empty') : fin < Math.max(tim, pl) ? 'video stale' : 'video done'}`);
+  }
+  if (sibs.length) console.log('LANGUAGES: ' + sibs.join(' | ') + `   (new language: node ${R}/scripts/translate.mjs ${P} --to <codes> --run)`);
+} catch {}

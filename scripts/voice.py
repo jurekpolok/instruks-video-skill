@@ -14,11 +14,13 @@ SR = 48000
 LEAD = 0.30
 TAIL = 0.60
 # the user chooses the language; this only maps a chosen language to a default Piper voice
-VOICE_MAP = {
-    'nb': 'no_NO-talesyntese-medium', 'no': 'no_NO-talesyntese-medium', 'nn': 'no_NO-talesyntese-medium',
-    'en': 'en_US-lessac-medium', 'en-us': 'en_US-lessac-medium', 'en-gb': 'en_GB-alan-medium',
-    'de': 'de_DE-thorsten-medium', 'sv': 'sv_SE-nst-medium', 'da': 'da_DK-talesyntese-medium',
-}
+def _voice_map():
+    """language code -> default Piper voice, from scripts/voices.json (single source for voice.py, setup.sh, translate.mjs)."""
+    with open(os.path.join(ROOT, 'scripts', 'voices.json'), encoding='utf-8') as f: d = json.load(f)['langs']
+    return {k: (d[v['alias']]['voice'] if 'alias' in v else v['voice']) for k, v in d.items()}
+
+
+VOICE_MAP = _voice_map()   # nb no nn en en-us en-gb de nl fr es it pt pl sv da fi
 EL_MODEL = 'eleven_multilingual_v2'
 PACE_FILE = os.path.join(ROOT, 'scripts', 'pace.json')
 
@@ -106,7 +108,7 @@ def run_piper(sentences, vname, ls, gap_s, project):
     import numpy as np
     onnx = os.path.join(VOICES_DIR, vname + '.onnx')
     if not os.path.exists(onnx):
-        die(f'voice {vname} not installed. Run scripts/setup.sh (add --lang de,sv,da for those languages).')
+        die(f'voice {vname} not installed. Run scripts/setup.sh --langs <code> (or --langs all).')
     from piper import PiperVoice
     voice = PiperVoice.load(onnx)
     cache = os.path.join(project, 'audio', 'cache'); os.makedirs(cache, exist_ok=True)

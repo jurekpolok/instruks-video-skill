@@ -6,3 +6,4 @@ projects/
 out/
 *.silent.mp4
 .omc/
+__pycache__/

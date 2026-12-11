@@ -4,9 +4,8 @@
 // ~ sentences rewritten as spoken text. Validates with dsl expand (+ validate), retries once, else keeps the autoplan plan.
 // Sends only the prompt below (DSL spec, plan.txt text, language and pace). Nothing else, no secrets; the CLI uses your own login.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { callClaude as callClaudeShared, cleanReply } from './claude-call.mjs';
 import { ROOT, readJson, planPath, expandProject } from './dsl.mjs';
 
 const argv = process.argv.slice(2);
@@ -15,7 +14,6 @@ const mi = argv.indexOf('--model');
 let model = mi >= 0 ? argv[mi + 1] : 'auto';
 if (!['haiku', 'sonnet', 'auto'].includes(model)) { console.error('--model is haiku|sonnet|auto'); process.exit(2); }
 if (!fs.existsSync(path.join(P, 'project.json'))) { console.error('not a project folder: ' + P); process.exit(2); }
-const BIN = process.env.CLAUDE_BIN || 'claude';
 const FALLBACK = 'DRAFT FALLBACK: edit plan.txt yourself';
 const fallback = (why, restore) => {
   if (restore !== undefined) { fs.writeFileSync(planPath(P), restore); expandProject(P, { validate: false }); }
@@ -31,7 +29,8 @@ if (!original.includes('~')) { console.log('DRAFT: nothing to do (plan.txt has n
 if (model === 'auto') model = /^en(-|$)/.test(lang) ? 'haiku' : 'sonnet';
 
 const dsl = fs.readFileSync(path.join(ROOT, 'library/DSL.md'), 'utf8');
-const LANGNAME = { nb: 'Norwegian bokmål', no: 'Norwegian bokmål', nn: 'Norwegian nynorsk', en: 'English', 'en-gb': 'British English', de: 'German', sv: 'Swedish', da: 'Danish' };
+const VOX = readJson(path.join(ROOT, 'scripts/voices.json'), { langs: {} }).langs;
+const LANGNAME = new Proxy({}, { get: (_, k) => { const v = VOX[k]; return (v && v.alias ? VOX[v.alias] : v)?.name; } });
 const SYSTEM = 'You edit plan.txt files for narrated how-to videos. Reply with ONLY the complete improved plan.txt: no explanations, no code fences.';
 const task = (extra) => `LANGUAGE: ${LANGNAME[lang] || lang} (all spoken sentences and on-screen texts in this language). PACE: ${pace}, about 2.3 words per second, scenes 3-14 s.
 
@@ -49,16 +48,8 @@ ${extra}
 === plan.txt ===
 `;
 
-function callClaude(prompt) {
-  const args = ['-p', '--model', model, '--output-format', 'json', '--tools', '', '--system-prompt', SYSTEM, '--no-session-persistence', '--disable-slash-commands', '--strict-mcp-config', '--setting-sources', '', '--effort', 'low'];
-  const r = spawnSync(BIN, args, { input: prompt, encoding: 'utf8', cwd: os.tmpdir(), env: { ...process.env, MAX_THINKING_TOKENS: '0' }, timeout: 300000, maxBuffer: 32 << 20 });
-  if (r.error) return { err: r.error.code === 'ENOENT' ? 'claude CLI not found on PATH' : String(r.error.message).slice(0, 120) };
-  let j; try { j = JSON.parse(r.stdout); } catch { return { err: `no JSON from claude (exit ${r.status}): ${String(r.stderr || r.stdout).replace(/\s+/g, ' ').slice(0, 120)}` }; }
-  if (j.is_error || typeof j.result !== 'string') return { err: 'claude error: ' + String(j.result || j.subtype || '').slice(0, 120) };
-  const u = j.usage || {};
-  return { text: j.result, tin: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), tout: u.output_tokens || 0 };
-}
-const clean = (t) => { t = t.trim(); const m = /^```[a-z]*\n([\s\S]*?)\n```$/.exec(t); if (m) t = m[1]; return t.replace(/^```[a-z]*\n?|```$/g, '').trim() + '\n'; };
+const callClaude = (prompt) => callClaudeShared({ prompt, system: SYSTEM, model });
+const clean = cleanReply;
 
 let tin = 0, tout = 0, calls = 0, last = null, errText = '';
 for (let attempt = 0; attempt < 2; attempt++) {

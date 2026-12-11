@@ -1,0 +1,98 @@
+{
+ "default": [
+  "nb",
+  "en",
+  "en-gb"
+ ],
+ "langs": {
+  "nb": {
+   "voice": "no_NO-talesyntese-medium",
+   "name": "Norwegian bokmål",
+   "address": "informal 'du'",
+   "test": "Åpne døren og trykk på den grønne knappen."
+  },
+  "no": {
+   "alias": "nb"
+  },
+  "nn": {
+   "voice": "no_NO-talesyntese-medium",
+   "name": "Norwegian nynorsk",
+   "address": "informal 'du'"
+  },
+  "en": {
+   "voice": "en_US-lessac-medium",
+   "name": "English (US)",
+   "address": "plain 'you'",
+   "test": "Open the door and press the green button."
+  },
+  "en-us": {
+   "alias": "en"
+  },
+  "en-gb": {
+   "voice": "en_GB-alan-medium",
+   "name": "British English",
+   "address": "plain 'you'",
+   "test": "Open the door and press the green button."
+  },
+  "de": {
+   "voice": "de_DE-thorsten-medium",
+   "name": "German",
+   "address": "formal 'Sie'",
+   "test": "Öffnen Sie die Tür und drücken Sie auf die grüne Taste."
+  },
+  "nl": {
+   "voice": "nl_NL-pim-medium",
+   "name": "Dutch",
+   "address": "formal 'u'",
+   "test": "Open de deur en druk op de groene knop."
+  },
+  "fr": {
+   "voice": "fr_FR-siwis-medium",
+   "name": "French",
+   "address": "formal 'vous'",
+   "test": "Ouvrez la porte et appuyez sur le bouton vert."
+  },
+  "es": {
+   "voice": "es_ES-davefx-medium",
+   "name": "Spanish (Spain)",
+   "address": "formal 'usted'",
+   "test": "Abra la puerta y pulse el botón verde."
+  },
+  "it": {
+   "voice": "it_IT-paola-medium",
+   "name": "Italian",
+   "address": "formal 'Lei'",
+   "test": "Apra la porta e prema il pulsante verde."
+  },
+  "pt": {
+   "voice": "pt_BR-faber-medium",
+   "name": "Portuguese (Brazil)",
+   "address": "'você'",
+   "test": "Abra a porta e pressione o botão verde."
+  },
+  "pl": {
+   "voice": "pl_PL-gosia-medium",
+   "name": "Polish",
+   "address": "formal 'Państwo/Pan/Pani' (imperative 'proszę ...')",
+   "test": "Otwórz drzwi i naciśnij zielony przycisk."
+  },
+  "sv": {
+   "voice": "sv_SE-nst-medium",
+   "name": "Swedish",
+   "address": "informal 'du'",
+   "test": "Öppna dörren och tryck på den gröna knappen."
+  },
+  "da": {
+   "voice": "da_DK-talesyntese-medium",
+   "name": "Danish",
+   "address": "informal 'du'",
+   "test": "Åbn døren og tryk på den grønne knap."
+  },
+  "fi": {
+   "voice": "fi_FI-harri-medium",
+   "name": "Finnish",
+   "address": "informal 'sinä' (imperative)",
+   "test": "Avaa ovi ja paina vihreää painiketta."
+  }
+ }
+}

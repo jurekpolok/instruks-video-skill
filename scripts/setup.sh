@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # One-time (idempotent) setup: checks tools, npm install, Python venv with Piper, voices.
-# Usage: scripts/setup.sh [--lang de,sv,da]     (Norwegian, US and UK English are always installed)
+# Usage: scripts/setup.sh [--langs de,nl,fr,es,it,pt,pl,sv,da,fi | --langs all] [--test]
+#   Norwegian, US and UK English are always installed; --lang is accepted as alias of --langs.
+#   --test synthesises one sentence per installed extra voice to prove it works.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-EXTRA=""; [ "${1:-}" = "--lang" ] && EXTRA="${2:-}"
+EXTRA=""; TEST=0
+while [ $# -gt 0 ]; do case "$1" in --lang|--langs) EXTRA="${2:-}"; shift 2;; --test) TEST=1; shift;; *) echo "unknown option $1"; exit 2;; esac; done
+ALL="de nl fr es it pt pl sv da fi"; [ "$EXTRA" = "all" ] && EXTRA="${ALL// /,}"
 ok(){ echo "ok   $*"; }; bad(){ echo "FAIL $*"; FAIL=1; }; FAIL=0
 
 # 1. tools
@@ -50,9 +54,31 @@ get_voice(){ # name e.g. no_NO-talesyntese-medium
 get_voice no_NO-talesyntese-medium
 get_voice en_US-lessac-medium
 get_voice en_GB-alan-medium
+vname_of(){ node -e 'const d=require(process.argv[1]).langs;const v=d[process.argv[2]];if(!v){process.exit(1)};console.log((v.alias?d[v.alias]:v).voice)' "$ROOT/scripts/voices.json" "$1"; }
 for l in $(echo "$EXTRA" | tr ',' ' '); do
-  case "$l" in de) get_voice de_DE-thorsten-medium;; sv) get_voice sv_SE-nst-medium;; da) get_voice da_DK-talesyntese-medium;; "") ;; *) echo "skip unknown language $l";; esac
+  case " $ALL " in *" $l "*) n=$(vname_of "$l") && get_voice "$n";; *) echo "skip unknown language $l (known: ${ALL})";; esac
 done
+if [ "$FAIL" = 0 ]; then
+  INST=$(ls voices/*.onnx 2>/dev/null | sed 's#voices/##;s#\.onnx##' | tr '\n' ' ')
+  LANGS=$(node -e 'const d=require(process.argv[1]).langs;const have=new Set(process.argv.slice(2));console.log(Object.entries(d).filter(([k,v])=>!v.alias&&have.has(v.voice)).map(([k])=>k).join(","))' "$ROOT/scripts/voices.json" $INST)
+  echo "VOICES installed: $INST"; echo "LANGUAGES available: $LANGS"
+fi
+if [ "$TEST" = 1 ] && [ "$FAIL" = 0 ]; then
+  for l in $(echo "$EXTRA" | tr ',' ' '); do
+    n=$(vname_of "$l") || continue; [ -s "voices/$n.onnx" ] || continue
+    .venv/bin/python -W ignore - "$n" "$(node -e 'const d=require(process.argv[1]).langs;console.log(d[process.argv[2]].test)' "$ROOT/scripts/voices.json" "$l")" <<'PY' && ok "test voice $n" || bad "test voice $n"
+import sys, wave, os
+from piper import PiperVoice
+n, text = sys.argv[1], sys.argv[2]; v = PiperVoice.load(f'voices/{n}.onnx'); out = '/tmp/instruks-voice-test.wav'
+with wave.open(out, 'wb') as w:
+    first = True
+    for c in v.synthesize(text):
+        if first: w.setnchannels(c.sample_channels); w.setsampwidth(c.sample_width); w.setframerate(c.sample_rate); first = False
+        w.writeframes(c.audio_int16_bytes)
+assert os.path.getsize(out) > 20000
+PY
+  done
+fi
 
 [ "$FAIL" = 1 ] && { echo "setup finished with errors"; exit 1; }
 echo "SETUP OK"
