@@ -1,0 +1,6 @@
+{
+  "calm":   {"length_scale": 1.12, "gap": 0.60, "min_scene": 4.0, "word_pause": 0.30, "word_threshold": 6,  "hold_cap": 4.0, "el_speed": 0.9},
+  "normal": {"length_scale": 1.00, "gap": 0.35, "min_scene": 3.0, "word_pause": 0.22, "word_threshold": 8,  "hold_cap": 3.0, "el_speed": 1.0},
+  "brisk":  {"length_scale": 0.90, "gap": 0.20, "min_scene": 2.5, "word_pause": 0.15, "word_threshold": 10, "hold_cap": 3.0, "el_speed": 1.1},
+  "dense_types": ["device-screen", "picture-insert", "checklist", "steps-overview", "summary", "sign-label", "warning"]
+}

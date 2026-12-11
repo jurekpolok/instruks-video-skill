@@ -1,0 +1,53 @@
+{
+  "_doc": "Word-start stems per language for autoplan.mjs (matched case-insensitively at a word start; a trailing $ means the word must end there). English is always added to the chosen language.",
+  "ui_strong": {
+    "nb": ["klikk", "logg inn", "logg på", "logg ut", "innlogging", "passord", "brukernavn", "innstilling", "meny", "startmeny", "skjerm", "app$", "appen", "mobil", "nettside", "nettleser", "intranett", "kalender", "e-post", "epost", "chat", "sms", "lenke", "fane", "ikon", "last ned", "lagre", "liste", "pc$", "pc-", "datamaskin", "bærbar", "skjema", "felt", "vindu", "installer", "nettverk", "wifi", "wi-fi", "tastatur", "enter$", "knapp"],
+    "en": ["click", "log in", "login", "log on", "log out", "sign in", "sign out", "password", "username", "settings", "menu", "screen", "app$", "apps$", "application", "website", "browser", "intranet", "calendar", "email", "e-mail", "chat", "text message", "sms", "link", "tab$", "icon", "download", "upload", "save", "list", "pc$", "computer", "laptop", "screenshot", "form$", "field", "window", "install", "network", "wifi", "wi-fi", "keyboard", "enter$", "button", "tap", "swipe", "toggle"],
+    "sv": ["klicka", "logga in", "logga ut", "lösenord", "användarnamn", "inställning", "meny", "skärm", "app$", "appen", "mobil", "webbplats", "webbläsare", "intranät", "kalender", "e-post", "chatt", "länk", "flik", "ikon", "ladda ner", "spara", "lista", "dator", "skärmbild", "formulär", "fält", "fönster", "installera", "nätverk", "knapp", "tangentbord"],
+    "da": ["klik", "log ind", "log ud", "adgangskode", "kodeord", "brugernavn", "indstilling", "menu", "skærm", "app$", "appen", "mobil", "hjemmeside", "browser", "intranet", "kalender", "e-mail", "chat", "link", "fane", "ikon", "download", "gem", "liste", "computer", "pc$", "skærmbillede", "formular", "felt", "vindue", "installer", "netværk", "knap", "tastatur"],
+    "de": ["klicke", "klick", "anmelden", "abmelden", "einloggen", "ausloggen", "passwort", "benutzername", "einstellung", "menü", "bildschirm", "app$", "webseite", "browser", "intranet", "kalender", "e-mail", "chat", "link", "tab$", "symbol", "herunterladen", "speichern", "liste", "computer", "pc$", "laptop", "formular", "feld", "fenster", "installier", "netzwerk", "wlan", "tastatur", "schaltfläche"]
+  },
+  "ui_weak": {
+    "nb": ["velg", "åpne", "trykk", "skriv inn", "fyll ut", "legg til", "gå til", "naviger", "søk"],
+    "en": ["select", "choose", "open", "press", "enter", "type", "fill in", "add", "go to", "navigate", "search", "scroll"],
+    "sv": ["välj", "öppna", "tryck", "skriv in", "fyll i", "lägg till", "gå till", "sök"],
+    "da": ["vælg", "åbn", "tryk", "skriv ind", "udfyld", "tilføj", "gå til", "søg"],
+    "de": ["wähle", "öffne", "drücke", "gib", "füll", "füge", "gehe zu", "suche"]
+  },
+  "type_verbs": {
+    "nb": ["skriv inn", "fyll ut", "oppgi", "angi"], "en": ["type", "enter", "fill in", "write"], "sv": ["skriv in", "fyll i", "ange"], "da": ["skriv ind", "udfyld", "angiv"], "de": ["gib", "trage", "füll"]
+  },
+  "phone": {
+    "nb": ["mobil", "telefon", "app$", "appen", "sms", "ring$", "ringe"], "en": ["phone", "mobile", "app$", "sms", "call$", "text message"], "sv": ["mobil", "telefon", "app$", "appen", "sms", "ring$"], "da": ["mobil", "telefon", "app$", "appen", "sms", "ring$"], "de": ["handy", "telefon", "app$", "sms", "anruf", "ruf "]
+  },
+  "tablet": {
+    "nb": ["nettbrett", "tablet"], "en": ["tablet", "ipad"], "sv": ["surfplatta", "tablet"], "da": ["tablet"], "de": ["tablet"]
+  },
+  "machine": {
+    "nb": ["maskin", "apparat", "skriver", "printer", "kopimaskin", "ovn", "komfyr", "oppvask", "kaffe", "vaskemaskin", "tørketrommel", "mikrobølge", "lader", "scanner", "projektor"],
+    "en": ["machine", "appliance", "printer", "copier", "oven", "stove", "dishwasher", "coffee", "microwave", "charger", "scanner", "projector", "kettle"],
+    "sv": ["maskin", "apparat", "skrivare", "printer", "kopiator", "ugn", "spis", "diskmaskin", "kaffe", "mikro", "laddare", "projektor"],
+    "da": ["maskine", "apparat", "printer", "kopimaskine", "ovn", "komfur", "opvaskemaskine", "kaffe", "mikrobølge", "oplader", "projektor"],
+    "de": ["maschine", "gerät", "drucker", "kopierer", "ofen", "herd", "spülmaschine", "kaffee", "mikrowelle", "ladegerät", "beamer"]
+  },
+  "printer": ["skriver", "printer", "skrivare", "drucker", "kopi"],
+  "coffee": ["kaffe", "coffee", "kaffee"],
+  "never": {
+    "nb": ["aldri", "forbudt", "ikke tillatt", "må ikke"], "en": ["never", "forbidden", "must not", "not allowed", "do not"], "sv": ["aldrig", "förbjuden", "förbjudet", "får inte"], "da": ["aldrig", "forbudt", "må ikke"], "de": ["nie$", "niemals", "verboten", "nicht erlaubt"]
+  },
+  "always": {
+    "nb": ["alltid"], "en": ["always"], "sv": ["alltid"], "da": ["altid"], "de": ["immer"]
+  },
+  "group": {
+    "nb": ["alle$", "gruppen", "teamet", "laget", "kollegaer", "kollegene", "sammen$"], "en": ["everyone", "everybody", "team$", "group$", "colleagues", "all staff", "together"], "sv": ["alla$", "gruppen", "laget", "kollegor", "tillsammans"], "da": ["alle$", "gruppen", "holdet", "kollegaer", "sammen$"], "de": ["alle$", "gruppe", "team$", "kollegen", "gemeinsam"]
+  },
+  "needs": {
+    "nb": ["du trenger", "ta med"], "en": ["you need", "you will need", "bring"], "sv": ["du behöver", "ta med"], "da": ["du har brug for", "du skal bruge", "tag med"], "de": ["du brauchst", "du benötigst", "bring"]
+  },
+  "break": "og and und och men but aber eller or oder så then dann sedan derefter når when wenn hvis if falls mens while fordi because weil damit som that which du you",
+  "inner": "til of to for the a an",
+  "prep": "på i til fra med for av ved om hos over under mot etter før uten på till från med för av vid om hos över under mot efter före utan af mod efter uden on in to at with from of by into about after before auf zu mit von für an bei aus nach vor über unter gegen ohne im am zum zur vom",
+  "stop": "og eller men at som til fra på i av med for om ved en et ei ett den det de din ditt dine dit dina er vil skal kan så når hvis hos och att till från vid är ska när af and or but that which to from on in of with by the a an your is are will can then when if into onto about und oder aber dass der die das dem zu von auf mit für bei ein eine dein deine deinen ist wenn dann nach",
+  "possessive": "din ditt dine dit dina min mitt mine your dein deine deinen",
+  "particle": "inn ut opp ned up out off aus ein ab"
+}

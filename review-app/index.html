@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Editing table</title>
+<style>
+  /* layout: a screening table — the frame on the left with its transport and timeline, the list of notes on the right */
+  :root {
+    --bg: #101012; --panel: #18181b; --raise: #222226; --line: #2e2e34; --fg: #f1f0ee; --sub: #9b9aa2;
+    --mark: #ff3b30; --mark-ink: #ffffff; --ok: #4cc38a; --stage: #000000;
+    --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+    --bg: #f3f2ef; --panel: #ffffff; --raise: #eceae6; --line: #d9d6d0; --fg: #17171a; --sub: #6b6a70;
+    --mark: #e02b20; --mark-ink: #ffffff; --ok: #1f9d63; --stage: #000000; color-scheme: light; } }
+  :root[data-theme="light"] {
+    --bg: #f3f2ef; --panel: #ffffff; --raise: #eceae6; --line: #d9d6d0; --fg: #17171a; --sub: #6b6a70;
+    --mark: #e02b20; --mark-ink: #ffffff; --ok: #1f9d63; --stage: #000000; color-scheme: light; }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font: 400 14px/1.45 var(--sans); padding-inline: 16px; padding-block: 14px 28px; }
+  button { font: inherit; color: inherit; background: var(--raise); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--sub); }
+  button:focus-visible, textarea:focus-visible, select:focus-visible, .tl:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  button.primary { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); font-weight: 600; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  header { max-width: 1500px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+  h1 { font: 600 20px/1.2 var(--sans); letter-spacing: -0.02em; margin: 0; }
+  .ver { font: 500 12px var(--mono); color: var(--sub); border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; }
+  .status { margin-left: auto; font-size: 12px; color: var(--sub); }
+  .status.bad { color: var(--mark); }
+
+  .stage { position: relative; background: var(--stage); border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage.draw canvas { cursor: crosshair; touch-action: none; }
+  .stage.draw { outline: 2px solid var(--mark); outline-offset: -2px; }
+  .pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--mark); color: var(--mark-ink); border: 2px solid #fff;
+         font: 600 12px/22px var(--mono); text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+  .loadfile button { color: var(--fg); }
+  .loadfile { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; color: #ddd; padding: 20px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .time { font: 500 15px var(--mono); font-variant-numeric: tabular-nums; min-width: 150px; }
+  .time small { color: var(--sub); font-size: 12px; }
+  select { font: inherit; color: inherit; background: var(--raise); border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; }
+  .sp { flex: 1; }
+
+  .tl { position: relative; height: 46px; margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; touch-action: none; overflow: hidden; }
+  .tl .ticks { position: absolute; inset: 0; }
+  .tl .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .tl .tick span { position: absolute; left: 4px; bottom: 2px; font: 400 10px var(--mono); color: var(--sub); }
+  .tl .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--fg); pointer-events: none; }
+  .tl .mk { position: absolute; top: 6px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--mark); color: var(--mark-ink); border: 0; padding: 0;
+            font: 600 10px/18px var(--mono); text-align: center; }
+  .tl .mk.done { background: var(--ok); }
+  .tl .mk.sel { box-shadow: 0 0 0 2px var(--fg); }
+  .hint { margin-top: 8px; font-size: 12px; color: var(--sub); }
+  kbd { font: 500 11px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  .composer { margin-top: 12px; background: var(--panel); border: 1px solid var(--mark); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+  .composer p { margin: 0; color: var(--sub); font-size: 13px; }
+  textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; }
+
+  aside { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+  aside h2 { font: 600 14px var(--sans); margin: 0; }
+  .ahead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .list { display: grid; gap: 8px; }
+  .note { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--bg); cursor: pointer; min-width: 0; }
+  .note.sel { border-color: var(--fg); }
+  .note .top { display: flex; gap: 8px; align-items: center; }
+  .note .n { width: 20px; height: 20px; border-radius: 50%; background: var(--mark); color: var(--mark-ink); font: 600 11px/20px var(--mono); text-align: center; flex: none; }
+  .note.done .n { background: var(--ok); }
+  .note .t { font: 500 12px var(--mono); color: var(--sub); }
+  .note .tags { margin-left: auto; font-size: 11px; color: var(--sub); }
+  .note .txt { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note.done .txt { color: var(--sub); }
+  .note .reply { margin: 6px 0 0; padding-left: 8px; border-left: 2px solid var(--ok); color: var(--sub); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .note .acts button { padding: 4px 9px; font-size: 12px; }
+  .empty { color: var(--sub); font-size: 13px; padding: 14px 4px; }
+  .foot { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .foot span { font-size: 12px; color: var(--sub); }
+</style>
+
+<header>
+  <h1 id="film">Film</h1><span class="ver" id="ver">—</span>
+  <span class="status" id="status">Connecting to the local notes server…</span>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="stage" id="stage">
+      <video id="v" playsinline preload="auto"></video>
+      <canvas id="cv"></canvas>
+      <div id="pins"></div>
+      <div class="loadfile" id="loadfile" hidden>
+        <div>Couldn't load the film from this page.</div>
+        <div><button id="pick">Load a video file from disk</button><input type="file" id="file" accept="video/*" hidden></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button id="play" aria-label="Play or pause">▶ Play</button>
+      <button id="back" aria-label="Frame back">◀ frame</button>
+      <button id="fwd" aria-label="Frame forward">frame ▶</button>
+      <span class="time" id="time">0:00.00 <small>/ 0:00</small></span>
+      <label for="speed" class="hint" style="margin:0">Speed</label>
+      <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+      <span class="sp"></span>
+      <button class="primary" id="add">+ Add a note here</button>
+    </div>
+
+    <div class="tl" id="tl" tabindex="0" role="slider" aria-label="Timeline" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+      <div class="ticks" id="ticks"></div><div id="mks"></div><div class="head" id="head"></div>
+    </div>
+    <div class="hint"><kbd>Space</kbd> play / pause · <kbd>←</kbd> <kbd>→</kbd> frame · <kbd>N</kbd> new note</div>
+
+    <div class="composer" id="composer" hidden>
+      <p id="cinfo">Note at 0:00.00. Click the frame to drop a pin. Drag to draw with the marker.</p>
+      <textarea id="txt" placeholder="What should change here?"></textarea>
+      <div class="bar" style="margin:0">
+        <button id="undo">Undo stroke</button><button id="unpin">Remove pin</button>
+        <span class="sp"></span>
+        <button class="ghost" id="cancel">Cancel</button><button class="primary" id="save">Save note</button>
+      </div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="ahead">
+      <h2>Notes <span id="count" class="t"></span></h2><span class="sp"></span>
+      <select id="filter" aria-label="Which notes to show"><option value="open">To do</option><option value="ver">This version</option><option value="all">All</option></select>
+    </div>
+    <div class="list" id="list"><div class="empty">Your notes will appear here. Pause the film where you want a change and click “Add a note here”.</div></div>
+    <div class="foot"><button id="copy">Copy notes as text</button><span id="copied"></span></div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  let FILM = { title: 'Film', ver: '', fps: 30, src: '' };          // title, version and file come from the local server (/api/film)
+  const $ = (id) => document.getElementById(id);
+  const v = $('v'), cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+  $('film').textContent = FILM.title; $('ver').textContent = FILM.ver || '—';
+  let notes = [], sel = null, draft = null, online = false, dur = 0, filter = 'open', stroke = null, down = null;
+  const NEAR = 0.35;
+  const fmt = (t, cs = true) => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (cs ? s.toFixed(2) : String(Math.floor(s))).padStart(cs ? 5 : 2, '0'); };
+  const setStatus = (msg, bad) => { $('status').textContent = msg; $('status').classList.toggle('bad', !!bad); };
+  const shown = () => notes.filter((n) => filter === 'all' || (filter === 'ver' ? n.ver === FILM.ver : !n.done)).sort((a, b) => a.t - b.t);
+  const num = (n) => notes.slice().sort((a, b) => a.t - b.t || (a.createdAt < b.createdAt ? -1 : 1)).indexOf(n) + 1;
+
+  // ---------------------------------------------------------------- drawing on the frame
+  function size() { const r = stage.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); paint(); }
+  function line(s, col) {
+    if (s.length < 4) return;
+    ctx.beginPath(); ctx.moveTo(s[0] * cv.width, s[1] * cv.height);
+    for (let i = 2; i < s.length; i += 2) ctx.lineTo(s[i] * cv.width, s[i + 1] * cv.height);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, cv.width / 300); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  function paint() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const red = getComputedStyle(document.documentElement).getPropertyValue('--mark').trim() || '#ff3b30';
+    const pins = $('pins'); pins.textContent = '';
+    const pin = (x, y, label) => { const p = document.createElement('div'); p.className = 'pin'; p.style.left = x * 100 + '%'; p.style.top = y * 100 + '%'; p.textContent = label; pins.appendChild(p); };
+    if (draft) { draft.strokes.forEach((s) => line(s, red)); if (stroke) line(stroke, red); if (draft.x != null) pin(draft.x, draft.y, '+'); return; }
+    const t = v.currentTime;
+    shown().forEach((n) => {
+      if (!(Math.abs(n.t - t) < NEAR || (n.id === sel && v.paused && Math.abs(n.t - t) < 1))) return;
+      n.strokes.forEach((s) => line(s, red)); if (n.x != null) pin(n.x, n.y, num(n));
+    });
+  }
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  cv.addEventListener('pointerdown', (e) => { if (!draft) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); down = { x: e.clientX, y: e.clientY }; stroke = [p[0], p[1]]; });
+  cv.addEventListener('pointermove', (e) => {
+    if (!draft || !stroke) return; const p = pos(e), n = stroke.length;
+    if (Math.hypot(p[0] - stroke[n - 2], p[1] - stroke[n - 1]) > 0.004) { stroke.push(+p[0].toFixed(4), +p[1].toFixed(4)); paint(); }
+  });
+  cv.addEventListener('pointerup', (e) => {
+    if (!draft || !stroke) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) { const p = pos(e); draft.x = +p[0].toFixed(4); draft.y = +p[1].toFixed(4); }   // a click pins, a drag draws
+    else draft.strokes.push(stroke.map((q) => +(+q).toFixed(4)));
+    stroke = null; paint();
+  });
+  cv.addEventListener('click', () => { if (!draft) toggle(); });
+
+  // ---------------------------------------------------------------- transport and timeline
+  const toggle = () => { if (draft) return; v.paused ? v.play().catch(() => {}) : v.pause(); };
+  const seek = (t) => { v.currentTime = Math.min(Math.max(0, t), Math.max(0, (dur || 0) - 0.001)); tick(); };
+  function tick() {
+    const t = v.currentTime;
+    $('time').innerHTML = fmt(t) + ' <small>/ ' + fmt(dur, false) + ' · frame ' + Math.round(t * FILM.fps) + '</small>';
+    $('head').style.left = (dur ? (t / dur) * 100 : 0) + '%'; $('tl').setAttribute('aria-valuenow', t.toFixed(2));
+    $('play').textContent = v.paused ? '▶ Play' : '❚❚ Pause';
+    if (draft) $('cinfo').textContent = 'Note at ' + fmt(t) + '. Click the frame to drop a pin. Drag to draw with the marker.';
+    paint();
+  }
+  (function loop() { if (!v.paused) tick(); requestAnimationFrame(loop); })();
+  ['pause', 'play', 'seeked', 'loadeddata'].forEach((ev) => v.addEventListener(ev, tick));
+  v.addEventListener('loadedmetadata', () => { dur = v.duration || 0; $('tl').setAttribute('aria-valuemax', dur.toFixed(2)); ticks(); marks(); tick(); });
+  v.addEventListener('error', () => { $('loadfile').hidden = false; });
+  $('pick').onclick = () => $('file').click();
+  $('file').onchange = (e) => { const f = e.target.files[0]; if (f) { v.src = URL.createObjectURL(f); $('loadfile').hidden = true; } };
+  $('play').onclick = toggle;
+  $('back').onclick = () => { v.pause(); seek(v.currentTime - 1 / FILM.fps); };
+  $('fwd').onclick = () => { v.pause(); seek(v.currentTime + 1 / FILM.fps); };
+  $('speed').onchange = (e) => { v.playbackRate = +e.target.value; };
+  function ticks() {
+    const el = $('ticks'); el.textContent = ''; if (!dur) return;
+    const step = dur > 90 ? 10 : dur > 30 ? 5 : 1;
+    for (let s = 0; s < dur; s += step) { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (s / dur) * 100 + '%'; d.innerHTML = '<span>' + fmt(s, false) + '</span>'; el.appendChild(d); }
+  }
+  function marks() {
+    const el = $('mks'); el.textContent = ''; if (!dur) return;
+    shown().forEach((n) => {
+      const b = document.createElement('button'); b.className = 'mk' + (n.done ? ' done' : '') + (n.id === sel ? ' sel' : ''); b.style.left = (n.t / dur) * 100 + '%'; b.textContent = num(n);
+      b.setAttribute('aria-label', 'Note ' + num(n) + ' at ' + fmt(n.t));
+      b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => pick(n.id);
+      el.appendChild(b);
+    });
+  }
+  const tl = $('tl'); let scrub = false;
+  const tlSeek = (e) => { const r = tl.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * dur); };
+  tl.addEventListener('pointerdown', (e) => { scrub = true; tl.setPointerCapture(e.pointerId); v.pause(); tlSeek(e); });
+  tl.addEventListener('pointermove', (e) => { if (scrub) tlSeek(e); });
+  tl.addEventListener('pointerup', () => { scrub = false; });
+  document.addEventListener('keydown', (e) => {
+    if (/TEXTAREA|SELECT|INPUT/.test(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); $('back').click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); $('fwd').click(); }
+    else if (e.key.toLowerCase() === 'n' && !draft) { e.preventDefault(); begin(); }
+  });
+
+  // ---------------------------------------------------------------- notes
+  function begin(n) {
+    v.pause();
+    draft = n ? { id: n.id, x: n.x, y: n.y, strokes: n.strokes.map((s) => s.slice()), text: n.text } : { id: null, x: null, y: null, strokes: [], text: '' };
+    $('txt').value = draft.text; $('composer').hidden = false; stage.classList.add('draw'); $('add').disabled = true; tick(); $('txt').focus({ preventScroll: true });
+  }
+  function end() { draft = null; stroke = null; $('composer').hidden = true; stage.classList.remove('draw'); $('add').disabled = false; tick(); }
+  $('add').onclick = () => begin();
+  $('cancel').onclick = end;
+  $('undo').onclick = () => { if (draft) { draft.strokes.pop(); paint(); } };
+  $('unpin').onclick = () => { if (draft) { draft.x = draft.y = null; paint(); } };
+  $('save').onclick = async () => {
+    const text = $('txt').value.trim();
+    if (!text && !draft.strokes.length && draft.x == null) { $('txt').focus(); return; }
+    const old = draft.id && notes.find((n) => n.id === draft.id);
+    const data = { t: +v.currentTime.toFixed(3), x: draft.x, y: draft.y, text, strokes: draft.strokes, ver: old ? old.ver : FILM.ver, done: old ? !!old.done : false,
+                   reply: old ? old.reply || '' : '', createdAt: old ? old.createdAt : new Date().toISOString() };
+    $('save').disabled = true;
+    try {
+      let saved;
+      if (draft.id) saved = await api('PATCH', '/api/notes/' + draft.id, { ...data, strokes: draft.strokes });
+      else saved = await api('POST', '/api/notes', { ...data, strokes: draft.strokes });
+      sel = saved.id; end(); await load(true);
+      setStatus('Note saved');
+    } catch (err) { setStatus("Couldn't save the note. Is the review server still running? You can copy the notes as text.", true); }
+    $('save').disabled = false;
+  };
+  function pick(id) { if (draft) return; sel = id; const n = notes.find((q) => q.id === id); if (n) { v.pause(); seek(n.t); } render(); }
+  async function patch(n, data) {
+    try { await api('PATCH', '/api/notes/' + n.id, data); await load(true); }
+    catch (err) { setStatus("Couldn't save the change.", true); }
+  }
+  async function remove(n) {
+    try { await api('DELETE', '/api/notes/' + n.id); await load(true); }
+    catch (err) { setStatus("Couldn't delete the note.", true); }
+  }
+  function render() {
+    const list = $('list'), items = shown(); list.textContent = '';
+    $('count').textContent = notes.length ? items.length + ' of ' + notes.length : '';
+    if (!items.length) {
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = notes.length ? 'No notes in this view. Change the filter to see the rest.' : 'Your notes will appear here. Pause the film where you want a change and click “Add a note here”.';
+      list.appendChild(e);
+    }
+    items.forEach((n) => {
+      const d = document.createElement('div'); d.className = 'note' + (n.done ? ' done' : '') + (n.id === sel ? ' sel' : '');
+      const top = document.createElement('div'); top.className = 'top';
+      const b = document.createElement('span'); b.className = 'n'; b.textContent = num(n);
+      const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(n.t);
+      const tg = document.createElement('span'); tg.className = 'tags'; tg.textContent = [n.x != null ? 'pin' : '', n.strokes.length ? 'drawing' : '', n.ver, n.done ? 'done' : ''].filter(Boolean).join(' · ');
+      top.append(b, t, tg); d.appendChild(top);
+      if (n.text) { const p = document.createElement('p'); p.className = 'txt'; p.textContent = n.text; d.appendChild(p); }
+      if (n.reply) { const p = document.createElement('p'); p.className = 'reply'; p.textContent = 'Claude: ' + n.reply; d.appendChild(p); }
+      if (n.id === sel) {
+        const a = document.createElement('div'); a.className = 'acts';
+        const mk = (label, fn) => { const x = document.createElement('button'); x.textContent = label; x.onclick = (e) => { e.stopPropagation(); fn(x); }; a.appendChild(x); return x; };
+        mk('Edit', () => begin(n));
+        mk(n.done ? 'Reopen' : 'Mark as done', () => patch(n, { done: !n.done }));
+        mk('Delete', (x) => { if (x.dataset.sure) remove(n); else { x.dataset.sure = '1'; x.textContent = 'Really delete?'; } });
+        d.appendChild(a);
+      }
+      d.onclick = () => pick(n.id);
+      list.appendChild(d);
+    });
+    marks(); paint();
+  }
+  $('filter').onchange = (e) => { filter = e.target.value; try { localStorage.setItem('rv-filter', filter); } catch {} render(); };
+  try { const f = localStorage.getItem('rv-filter'); if (['open', 'ver', 'all'].includes(f)) { filter = f; $('filter').value = f; } } catch {}
+  $('copy').onclick = async () => {
+    const txt = FILM.title + ' ' + FILM.ver + '\n' + notes.slice().sort((a, b) => a.t - b.t).map((n) =>
+      '[' + fmt(n.t) + '] ' + (n.done ? '(done) ' : '') + (n.text || '(no text)') + (n.x != null ? ' | pin x=' + Math.round(n.x * 100) + '% y=' + Math.round(n.y * 100) + '%' : '') + (n.strokes.length ? ' | drawing: ' + JSON.stringify(n.strokes) : '')).join('\n');
+    try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied'; }
+    catch { const ta = $('txt'); $('composer').hidden = false; ta.value = txt; ta.select(); $('copied').textContent = 'Selected below, copy it manually'; }
+  };
+
+  new ResizeObserver(size).observe(stage); size(); render();
+
+  // ---------------------------------------------------------------- local server: notes.json next to the video; the agent reads and marks notes, so poll for changes
+  async function api(method, url, body) {
+    const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw new Error(method + ' ' + url + ' ' + r.status);
+    return r.json();
+  }
+  let sig = '';
+  async function load(force) {
+    try {
+      const list = await api('GET', '/api/notes');
+      const s2 = JSON.stringify(list);
+      if (!online) { online = true; setStatus(list.length ? 'Notes save automatically' : 'Ready for notes'); }
+      if (s2 !== sig || force) {
+        sig = s2;
+        notes = list.map((x) => ({ id: x.id, t: +x.t || 0, x: x.x ?? null, y: x.y ?? null, text: x.text || '', strokes: Array.isArray(x.strokes) ? x.strokes : [], ver: x.ver || '', done: !!x.done, reply: x.reply || '', createdAt: x.createdAt || '' }));
+        render();
+      }
+    } catch { if (online) { online = false; setStatus('Lost contact with the review server. Copy the notes as text before closing.', true); } }
+  }
+  async function loadFilm(first) {
+    try {
+      const f = await api('GET', '/api/film');
+      if (first || f.src !== FILM.src || f.ver !== FILM.ver) {
+        const keep = first ? 0 : v.currentTime, was = !v.paused;
+        FILM = { title: f.title || 'Film', ver: f.ver || '', fps: f.fps || 30, src: f.src };
+        $('film').textContent = FILM.title; $('ver').textContent = FILM.ver || '—'; document.title = FILM.title + ' · Editing table';
+        v.src = FILM.src; $('loadfile').hidden = true;
+        if (!first) v.addEventListener('loadedmetadata', () => { seek(keep); if (was) v.play().catch(() => {}); }, { once: true });
+        if (!first) render();
+      }
+    } catch {}
+  }
+  loadFilm(true).then(() => load(true));
+  setInterval(() => { load(); loadFilm(false); }, 2000);
+})();
+</script>
+
+</body></html>

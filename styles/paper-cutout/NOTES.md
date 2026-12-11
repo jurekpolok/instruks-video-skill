@@ -1,0 +1,9 @@
+# paper-cutout (cut paper, felt and cardstock)
+- theme.js compose: every layer gets a paper edge (rim + soft contact shadow), wobble on edges, felt/paper grain, relief on the figures; scene changes are paper folds (layerR); folded-paper plants in the corners; noWipe.
+- Chapter card is now cardstock (theme.custom.chapterCard, main.js calls it instead of the engine's green card when a theme provides it): kraft backdrop sheet with grain, cream card with a green strip + punched holes, small dark-green paper label as kicker (Montserrat caps, each letter slightly off the baseline and rotated = handwritten feel), cut-paper title with a darker offset layer, yellow strip underline that is pulled out, paper-cut dots in the corners. Drops in with overshoot and a slight tilt, card and backdrop leave to the left in two steps. Chapter timing is the engine's (chapterEnd).
+- Profile turn (people.js): the old flip squashed the WHOLE figure (arms, legs, props) to 5 % width. Now a quick paper-turn: hard switch front/profile at turn .7; only torso (sxT, down to 22 %) and head (sxH, 55 %) get thin for ~0.1 turn units; arms, legs and held props keep their proportions.
+- Phone/props held at face height (hand y < -330): holdFront is drawn after the head so the face edge no longer cuts the phone; low holds still draw before the head as before.
+- Labels, callouts and sign boards stay the engine's (green pills), they get the paper shadow from compose.
+- Params (theme.json): grain, wobble, rim, shadow, foldMs; chapterCard constants are at the end of theme.js (cw, chh, strip width, kicker font 34 px, title 190 px, auto-shrinks to 1180 px width).
+- Cost: ~0.5 s/frame (20 s segment ~ 3 min).
+- Known gaps: figures are still the same paper pieces for all poses (no real perspective in the turn, just thin torso); kicker letters are jittered Montserrat, not a real handwriting font; chapter card is only drawn when the video has a chapter.

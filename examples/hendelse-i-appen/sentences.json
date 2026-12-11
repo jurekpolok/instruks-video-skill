@@ -1,0 +1,6 @@
+[{"id":"s1","text":"Er du vitne til en uønsket hendelse, melder du fra i appen.","scene":"sc1"},
+ {"id":"s2","text":"Åpne appen og trykk på Meld hendelse i menyen på startsiden.","scene":"sc2"},
+ {"id":"s3","text":"Velg type, skriv kort hva som skjedde, og legg ved et bilde.","scene":"sc3"},
+ {"id":"s4","text":"Så trykker du Send inn.","scene":"sc3"},
+ {"id":"s5","text":"Husk disse tingene før du sender meldingen.","scene":"sc4"},
+ {"id":"s6","text":"Meldingen går rett til HMS-ansvarlig.","scene":"sc5"}]

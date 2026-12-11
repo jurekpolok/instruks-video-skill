@@ -1,0 +1,85 @@
+{
+ "lang": "nb",
+ "sentences": [
+  {
+   "id": "s1",
+   "text": "Start med å sjekke rømningsveiene.",
+   "scene": "sc1"
+  },
+  {
+   "id": "s2",
+   "text": "Hent hansker og forklær,",
+   "scene": "sc1"
+  },
+  {
+   "id": "s3",
+   "text": "og gi alle en tydelig oppgave.",
+   "scene": "sc1"
+  },
+  {
+   "id": "s4",
+   "text": "Under vasken holdes ren og skitten sone alltid adskilt.",
+   "scene": "sc2"
+  },
+  {
+   "id": "s5",
+   "text": "Bestikk og det som kommer i kontakt med munnen, vaskes først.",
+   "scene": "sc2"
+  },
+  {
+   "id": "s6",
+   "text": "Alt tørkes og settes tilbake på fast plass.",
+   "scene": "sc2"
+  },
+  {
+   "id": "s7",
+   "text": "En time før skiftet er ferdig, tømmer dere maskinen og tar en mellomvask.",
+   "scene": "sc3"
+  },
+  {
+   "id": "s8",
+   "text": "Start den igjen med nytt vann, så neste lag får en ren maskin.",
+   "scene": "sc3"
+  },
+  {
+   "id": "s9",
+   "text": "Har du dagens siste skift, tar dere en grundig nedvask av maskinen og rydder hele området.",
+   "scene": "sc3"
+  },
+  {
+   "id": "s10",
+   "text": "Til slutt sender du den utfylte sjekklisten i gruppa, og melder eventuelle avvik.",
+   "scene": "sc4"
+  },
+  {
+   "id": "s11",
+   "text": "Et bilde av området viser neste arbeidsleder hvordan det står til, og hvor mye oppvask som gjenstår.",
+   "scene": "sc4"
+  },
+  {
+   "id": "s12",
+   "text": "Sikkerheten går foran.",
+   "scene": "sc5"
+  },
+  {
+   "id": "s13",
+   "text": "Ved uhell gir du førstehjelp og ringer Vaktsentralen – også når du ringer 113.",
+   "scene": "sc5"
+  },
+  {
+   "id": "s14",
+   "text": "Uønskede hendelser meldes til BCC Event sikkerhet.",
+   "scene": "sc5"
+  },
+  {
+   "id": "s15",
+   "text": "Går brannalarmen, hjelper du laget ut og venter på beskjed fra vakt.",
+   "scene": "sc6"
+  },
+  {
+   "id": "s16",
+   "text": "Stopper maskinen, ser du på feilkodene og ringer fagansvarlig.",
+   "scene": "sc6"
+  }
+ ]
+}

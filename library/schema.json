@@ -1,0 +1,1887 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "instruks-video scenes.json",
+ "type": "object",
+ "required": [
+  "scenes"
+ ],
+ "properties": {
+  "chapter": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "required": [
+      "title"
+     ],
+     "properties": {
+      "num": {
+       "type": "integer"
+      },
+      "kicker": {
+       "type": "string",
+       "maxLength": 34,
+       "minLength": 1
+      },
+      "title": {
+       "type": "string",
+       "maxLength": 26,
+       "minLength": 1
+      }
+     }
+    }
+   ]
+  },
+  "scenes": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/definitions/scene"
+   }
+  }
+ },
+ "definitions": {
+  "scene": {
+   "type": "object",
+   "required": [
+    "id",
+    "type",
+    "sentences",
+    "params"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^sc\\w+$"
+    },
+    "chip": {
+     "type": "object",
+     "required": [
+      "tag",
+      "title"
+     ],
+     "properties": {
+      "tag": {
+       "type": "string",
+       "maxLength": 22,
+       "minLength": 1,
+       "description": "small green tag, upper case"
+      },
+      "title": {
+       "type": "string",
+       "maxLength": 30,
+       "minLength": 1
+      }
+     }
+    },
+    "type": {
+     "enum": [
+      "step-person",
+      "lineup",
+      "checklist",
+      "device-screen",
+      "picture-insert",
+      "sign-label",
+      "machine",
+      "warning",
+      "steps-overview",
+      "summary",
+      "title-card"
+     ]
+    },
+    "sentences": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^s\\w+$"
+     }
+    },
+    "transition": {
+     "enum": [
+      "wipe",
+      "cut"
+     ]
+    },
+    "pauseAfter": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 6,
+     "description": "extra silent seconds after the last sentence (overrides the automatic reading pause)"
+    },
+    "params": {
+     "type": "object"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "step-person"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/stepPerson"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "lineup"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/lineup"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "checklist"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/checklist"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "device-screen"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/deviceScreen"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "picture-insert"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/pictureInsert"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "sign-label"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/signLabel"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "machine"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/machine"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "warning"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/warning"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "steps-overview"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/stepsOverview"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "summary"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/summary"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "title-card"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "params": {
+        "$ref": "#/definitions/titleCard"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "stepPerson": {
+   "type": "object",
+   "required": [
+    "events"
+   ],
+   "properties": {
+    "place": {
+     "enum": [
+      "kitchen",
+      "corridor",
+      "office",
+      "warehouse",
+      "outdoor",
+      "plain"
+     ]
+    },
+    "cast": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^\\w+$"
+       },
+       "role": {
+        "enum": [
+         "supervisor",
+         "volunteer",
+         "worker",
+         "office"
+        ]
+       },
+       "seed": {
+        "type": "integer"
+       },
+       "x": {
+        "type": "number",
+        "minimum": -0.1,
+        "maximum": 1.1,
+        "description": "horizontal position, 0 left .. 1 right"
+       },
+       "face": {
+        "enum": [
+         "left",
+         "right",
+         "front"
+        ]
+       },
+       "scale": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 1.6
+       },
+       "apron": {
+        "type": "boolean"
+       },
+       "gloves": {
+        "type": "boolean"
+       },
+       "hidden": {
+        "type": "boolean"
+       },
+       "look": {
+        "type": "object",
+        "description": "overrides: skin, hair, hairStyle(short|long|bald), beard(0|1), glasses(0|1), headwear(net|cap|hardhat|none), shirt, capCol, vest"
+       }
+      }
+     },
+     "maxItems": 8
+    },
+    "props": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "kind"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^\\w+$"
+       },
+       "kind": {
+        "enum": [
+         "table",
+         "desk",
+         "crate",
+         "plates",
+         "cutlery",
+         "cup",
+         "glass",
+         "apron",
+         "gloves",
+         "box",
+         "bin",
+         "extinguisher",
+         "plant",
+         "pallet",
+         "chair",
+         "whiteboard",
+         "clipboard",
+         "aid-kit",
+         "alarm",
+         "phone",
+         "clock",
+         "door",
+         "exit-sign",
+         "sign",
+         "board",
+         "icon",
+         "machine",
+         "coffee",
+         "printer",
+         "zone",
+         "hang",
+         "laptop"
+        ]
+       },
+       "x": {
+        "type": "number",
+        "minimum": -0.1,
+        "maximum": 1.1
+       },
+       "y": {
+        "type": "number",
+        "description": "pixel y of base (floor items) or centre (wall items)"
+       },
+       "on": {
+        "type": "string",
+        "description": "id of a prop this one stands on (table, desk, ...)"
+       },
+       "hidden": {
+        "type": "boolean",
+        "description": "invisible until a show event"
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 24,
+        "minLength": 1
+       },
+       "icon": {
+        "type": "string"
+       },
+       "color": {
+        "type": "string",
+        "description": "green|red|yellow|blue|orange|ink or #hex"
+       },
+       "state": {
+        "type": "string"
+       },
+       "scale": {
+        "type": "number"
+       },
+       "z": {
+        "enum": [
+         "back",
+         "front"
+        ]
+       },
+       "w": {
+        "type": "number"
+       },
+       "n": {
+        "type": "integer"
+       },
+       "load": {
+        "enum": [
+         "dirty",
+         "plates",
+         "cutlery"
+        ]
+       },
+       "dirty": {
+        "type": "boolean"
+       }
+      }
+     },
+     "maxItems": 24
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "walk-to",
+         "point",
+         "pick-up",
+         "put-down",
+         "hand-over",
+         "hold",
+         "release",
+         "tick",
+         "cross",
+         "talk",
+         "wave",
+         "nod",
+         "thumbs",
+         "work",
+         "label",
+         "highlight",
+         "camera",
+         "wear",
+         "state",
+         "show",
+         "hide",
+         "face",
+         "pulse",
+         "count"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "who": {
+        "type": "string"
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "to": {
+        "type": "string"
+       },
+       "x": {
+        "type": "number"
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 28,
+        "minLength": 1
+       },
+       "item": {
+        "type": "string"
+       },
+       "pose": {
+        "enum": [
+         "carry",
+         "front",
+         "photo",
+         "ear",
+         "chest"
+        ]
+       },
+       "hand": {
+        "enum": [
+         "l",
+         "r"
+        ]
+       },
+       "on": {
+        "type": "string"
+       },
+       "zoom": {
+        "type": "number"
+       },
+       "n": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  },
+  "lineup": {
+   "type": "object",
+   "required": [
+    "events"
+   ],
+   "properties": {
+    "place": {
+     "enum": [
+      "kitchen",
+      "corridor",
+      "office",
+      "warehouse",
+      "outdoor",
+      "plain"
+     ]
+    },
+    "people": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "role": {
+        "enum": [
+         "supervisor",
+         "volunteer",
+         "worker",
+         "office"
+        ]
+       },
+       "seed": {
+        "type": "integer"
+       },
+       "look": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "leader": {
+     "type": "object"
+    },
+    "total": {
+     "type": "integer"
+    },
+    "props": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "kind"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^\\w+$"
+       },
+       "kind": {
+        "enum": [
+         "table",
+         "desk",
+         "crate",
+         "plates",
+         "cutlery",
+         "cup",
+         "glass",
+         "apron",
+         "gloves",
+         "box",
+         "bin",
+         "extinguisher",
+         "plant",
+         "pallet",
+         "chair",
+         "whiteboard",
+         "clipboard",
+         "aid-kit",
+         "alarm",
+         "phone",
+         "clock",
+         "door",
+         "exit-sign",
+         "sign",
+         "board",
+         "icon",
+         "machine",
+         "coffee",
+         "printer",
+         "zone",
+         "hang",
+         "laptop"
+        ]
+       },
+       "x": {
+        "type": "number",
+        "minimum": -0.1,
+        "maximum": 1.1
+       },
+       "y": {
+        "type": "number",
+        "description": "pixel y of base (floor items) or centre (wall items)"
+       },
+       "on": {
+        "type": "string",
+        "description": "id of a prop this one stands on (table, desk, ...)"
+       },
+       "hidden": {
+        "type": "boolean",
+        "description": "invisible until a show event"
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 24,
+        "minLength": 1
+       },
+       "icon": {
+        "type": "string"
+       },
+       "color": {
+        "type": "string",
+        "description": "green|red|yellow|blue|orange|ink or #hex"
+       },
+       "state": {
+        "type": "string"
+       },
+       "scale": {
+        "type": "number"
+       },
+       "z": {
+        "enum": [
+         "back",
+         "front"
+        ]
+       },
+       "w": {
+        "type": "number"
+       },
+       "n": {
+        "type": "integer"
+       },
+       "load": {
+        "enum": [
+         "dirty",
+         "plates",
+         "cutlery"
+        ]
+       },
+       "dirty": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "walk-to",
+         "point",
+         "pick-up",
+         "put-down",
+         "hand-over",
+         "hold",
+         "release",
+         "tick",
+         "cross",
+         "talk",
+         "wave",
+         "nod",
+         "thumbs",
+         "work",
+         "label",
+         "highlight",
+         "camera",
+         "wear",
+         "state",
+         "show",
+         "hide",
+         "face",
+         "pulse",
+         "count"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       }
+      }
+     }
+    }
+   }
+  },
+  "checklist": {
+   "type": "object",
+   "required": [
+    "items",
+    "events"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 40,
+     "minLength": 1
+    },
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 8,
+     "items": {
+      "oneOf": [
+       {
+        "type": "string",
+        "maxLength": 44,
+        "minLength": 1
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 44,
+          "minLength": 1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "tick",
+         "reveal",
+         "highlight"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "deviceScreen": {
+   "type": "object",
+   "required": [
+    "screen",
+    "events"
+   ],
+   "properties": {
+    "device": {
+     "enum": [
+      "phone",
+      "tablet",
+      "laptop"
+     ]
+    },
+    "scale": {
+     "type": "number"
+    },
+    "x": {
+     "type": "number"
+    },
+    "place": {
+     "type": "string"
+    },
+    "screen": {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "checklist",
+        "rows",
+        "form",
+        "message",
+        "image"
+       ]
+      },
+      "title": {
+       "type": "string",
+       "maxLength": 32,
+       "minLength": 1
+      },
+      "button": {
+       "type": "string",
+       "maxLength": 24,
+       "minLength": 1
+      },
+      "image": {
+       "type": "string",
+       "description": "file in images/ (kind image)"
+      },
+      "items": {
+       "type": "array",
+       "maxItems": 7,
+       "items": {
+        "oneOf": [
+         {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+         },
+         {
+          "type": "object",
+          "required": [
+           "text"
+          ],
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+           },
+           "icon": {
+            "type": "string"
+           },
+           "color": {
+            "type": "string",
+            "description": "green|red|yellow|blue|orange|ink or #hex"
+           }
+          }
+         }
+        ]
+       }
+      },
+      "rows": {
+       "type": "array",
+       "maxItems": 7,
+       "items": {
+        "oneOf": [
+         {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+         },
+         {
+          "type": "object",
+          "required": [
+           "text"
+          ],
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+           },
+           "icon": {
+            "type": "string"
+           },
+           "color": {
+            "type": "string",
+            "description": "green|red|yellow|blue|orange|ink or #hex"
+           }
+          }
+         }
+        ]
+       }
+      },
+      "fields": {
+       "type": "array",
+       "maxItems": 5,
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "label": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1
+         },
+         "value": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+         }
+        }
+       }
+      },
+      "messages": {
+       "type": "array",
+       "maxItems": 5,
+       "items": {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "from": {
+          "enum": [
+           "me",
+           "them"
+          ]
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 60,
+          "minLength": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "tap",
+         "tick",
+         "press",
+         "highlight",
+         "label",
+         "reveal",
+         "type",
+         "zoom"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 32,
+        "minLength": 1
+       },
+       "side": {
+        "enum": [
+         "left",
+         "right"
+        ]
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "pictureInsert": {
+   "type": "object",
+   "required": [
+    "events"
+   ],
+   "properties": {
+    "image": {
+     "type": "string",
+     "description": "file in images/; missing = placeholder"
+    },
+    "frame": {
+     "enum": [
+      "photo",
+      "browser",
+      "plain"
+     ]
+    },
+    "caption": {
+     "type": "string",
+     "maxLength": 40,
+     "minLength": 1
+    },
+    "place": {
+     "type": "string"
+    },
+    "callouts": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "text",
+       "x",
+       "y"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 30,
+        "minLength": 1
+       },
+       "x": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "y": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "side": {
+        "enum": [
+         "left",
+         "right"
+        ]
+       }
+      }
+     }
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "callout",
+         "highlight",
+         "zoom"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       },
+       "box": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "zoom": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "signLabel": {
+   "type": "object",
+   "required": [
+    "text",
+    "events"
+   ],
+   "properties": {
+    "text": {
+     "type": "string",
+     "maxLength": 26,
+     "minLength": 1
+    },
+    "sub": {
+     "type": "string",
+     "maxLength": 50,
+     "minLength": 1
+    },
+    "icon": {
+     "type": "string"
+    },
+    "color": {
+     "type": "string",
+     "description": "green|red|yellow|blue|orange|ink or #hex"
+    },
+    "style": {
+     "enum": [
+      "sign",
+      "sticker"
+     ]
+    },
+    "size": {
+     "type": "number"
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "pulse",
+         "shake",
+         "sub",
+         "tick",
+         "cross",
+         "underline"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       }
+      }
+     }
+    }
+   }
+  },
+  "machine": {
+   "type": "object",
+   "required": [
+    "events"
+   ],
+   "properties": {
+    "appliance": {
+     "enum": [
+      "machine",
+      "coffee",
+      "printer"
+     ]
+    },
+    "state": {
+     "enum": [
+      "on",
+      "off",
+      "running",
+      "open",
+      "closed",
+      "error"
+     ]
+    },
+    "scale": {
+     "type": "number"
+    },
+    "machine": {
+     "type": "object",
+     "description": "prop overrides: text, code, water"
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "state",
+         "label",
+         "highlight",
+         "pulse",
+         "tick"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "to": {
+        "enum": [
+         "on",
+         "off",
+         "running",
+         "open",
+         "closed",
+         "error"
+        ]
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 28,
+        "minLength": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "warning": {
+   "type": "object",
+   "required": [
+    "title",
+    "events"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 34,
+     "minLength": 1
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 80,
+     "minLength": 1
+    },
+    "icon": {
+     "enum": [
+      "warning",
+      "stop",
+      "fire",
+      "firstaid",
+      "phone",
+      "info",
+      "lock",
+      "clock"
+     ]
+    },
+    "severity": {
+     "enum": [
+      "danger",
+      "caution",
+      "info",
+      "ok"
+     ]
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "pulse",
+         "shake",
+         "reveal"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "stepsOverview": {
+   "type": "object",
+   "required": [
+    "steps",
+    "events"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 40,
+     "minLength": 1
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 8,
+     "items": {
+      "oneOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+         },
+         "icon": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "description": "green|red|yellow|blue|orange|ink or #hex"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "reveal",
+         "highlight"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "summary": {
+   "type": "object",
+   "required": [
+    "points",
+    "events"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 40,
+     "minLength": 1
+    },
+    "points": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 8,
+     "items": {
+      "oneOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+         },
+         "icon": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "description": "green|red|yellow|blue|orange|ink or #hex"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "place": {
+     "type": "string"
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "reveal",
+         "highlight"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       },
+       "target": {
+        "type": [
+         "string",
+         "number"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "titleCard": {
+   "type": "object",
+   "required": [
+    "title",
+    "events"
+   ],
+   "properties": {
+    "kicker": {
+     "type": "string",
+     "maxLength": 34,
+     "minLength": 1
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 26,
+     "minLength": 1
+    },
+    "sub": {
+     "type": "string",
+     "maxLength": 50,
+     "minLength": 1
+    },
+    "events": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "do"
+      ],
+      "properties": {
+       "at": {
+        "description": "Anchor: sentence id 's3', 's3.end', word 's3#2' / 's3#2.end', 'scene', 'scene.end', or seconds into the scene (number)",
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^(s\\w+?(#\\d+)?(\\.end)?|scene|scene\\.end)$"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "dt": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 10,
+        "description": "seconds offset from the anchor"
+       },
+       "do": {
+        "enum": [
+         "reveal",
+         "sub"
+        ]
+       },
+       "dur": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 12
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "x-onscreen": {
+  "description": "Params that count as on-screen text for the reading pause (scripts/pace.mjs). Paths: * = every array element, text/ title fields are strings.",
+  "step-person": [
+   "props[*].text",
+   "events[do=label].text",
+   "cast:none"
+  ],
+  "lineup": [
+   "events[do=label].text"
+  ],
+  "checklist": [
+   "title",
+   "items[*].text|items[*]"
+  ],
+  "device-screen": [
+   "screen.title",
+   "screen.button",
+   "screen.items[*].text",
+   "screen.rows[*].text",
+   "screen.fields[*].label",
+   "screen.fields[*].value",
+   "screen.messages[*].text",
+   "events[do=label].text"
+  ],
+  "picture-insert": [
+   "caption",
+   "callouts[*].text"
+  ],
+  "sign-label": [
+   "text",
+   "sub"
+  ],
+  "machine": [
+   "events[do=label].text"
+  ],
+  "warning": [
+   "title",
+   "text"
+  ],
+  "steps-overview": [
+   "title",
+   "steps[*].text|steps[*]"
+  ],
+  "summary": [
+   "title",
+   "points[*].text|points[*]"
+  ],
+  "title-card": [
+   "kicker",
+   "title",
+   "sub"
+  ]
+ }
+}

@@ -1,0 +1,1501 @@
+{
+ "chapter": {
+  "num": 3,
+  "kicker": "ARBEIDSLEDER PÅ OPPVASKEN",
+  "title": "På skiftet"
+ },
+ "scenes": [
+  {
+   "id": "sc1",
+   "chip": {
+    "tag": "PÅ SKIFTET",
+    "title": "Kom i gang"
+   },
+   "type": "step-person",
+   "sentences": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "params": {
+    "place": "corridor",
+    "cast": [
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.1,
+      "face": "right"
+     },
+     {
+      "id": "v0",
+      "role": "volunteer",
+      "seed": 0,
+      "look": {
+       "skin": "#f1c9a5",
+       "hair": "#3a2a20",
+       "glasses": 1,
+       "beard": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.56,
+      "face": "left"
+     },
+     {
+      "id": "v1",
+      "role": "volunteer",
+      "seed": 1,
+      "look": {
+       "skin": "#8c5a3c",
+       "hair": "#1a1412",
+       "beard": 1,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.68,
+      "face": "left"
+     },
+     {
+      "id": "v2",
+      "role": "volunteer",
+      "seed": 2,
+      "look": {
+       "skin": "#d8a47c",
+       "hair": "#8a4b2a",
+       "net": "#dff0fa",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.8,
+      "face": "left"
+     },
+     {
+      "id": "v3",
+      "role": "volunteer",
+      "seed": 3,
+      "look": {
+       "skin": "#f4d3b6",
+       "hair": "#d4ad5e",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.92,
+      "face": "left"
+     }
+    ],
+    "props": [
+     {
+      "id": "door",
+      "kind": "door",
+      "x": 0.29
+     },
+     {
+      "id": "sign",
+      "kind": "exit-sign",
+      "x": 0.29,
+      "y": 270
+     },
+     {
+      "id": "path",
+      "kind": "zone",
+      "x": 0.27,
+      "w": 640,
+      "color": "green",
+      "hidden": true
+     },
+     {
+      "id": "ap0",
+      "kind": "apron",
+      "scale": 1.5,
+      "x": 0.6200000000000001,
+      "y": 560
+     },
+     {
+      "id": "bd0",
+      "kind": "board",
+      "x": 0.56,
+      "y": 250,
+      "icon": "gear",
+      "hidden": true
+     },
+     {
+      "id": "ap1",
+      "kind": "apron",
+      "scale": 1.5,
+      "x": 0.74,
+      "y": 560
+     },
+     {
+      "id": "bd1",
+      "kind": "board",
+      "x": 0.68,
+      "y": 250,
+      "icon": "photo",
+      "hidden": true
+     },
+     {
+      "id": "ap2",
+      "kind": "apron",
+      "scale": 1.5,
+      "x": 0.8600000000000001,
+      "y": 560
+     },
+     {
+      "id": "bd2",
+      "kind": "board",
+      "x": 0.8,
+      "y": 250,
+      "icon": "check",
+      "hidden": true
+     },
+     {
+      "id": "ap3",
+      "kind": "apron",
+      "scale": 1.5,
+      "x": 0.98,
+      "y": 560
+     },
+     {
+      "id": "bd3",
+      "kind": "board",
+      "x": 0.92,
+      "y": 250,
+      "icon": "clock",
+      "hidden": true
+     }
+    ],
+    "events": [
+     {
+      "at": "s1",
+      "dt": 0,
+      "do": "walk-to",
+      "who": "sup",
+      "x": 0.43,
+      "dur": 1.5
+     },
+     {
+      "at": "s1#2",
+      "do": "point",
+      "who": "sup",
+      "target": "sign",
+      "dur": 1.5
+     },
+     {
+      "at": "s1#2",
+      "dt": 0.1,
+      "do": "show",
+      "target": "path"
+     },
+     {
+      "at": "s1#4",
+      "do": "state",
+      "target": "door",
+      "to": "open"
+     },
+     {
+      "at": "s1.end",
+      "dt": -0.2,
+      "do": "tick",
+      "target": "sign"
+     },
+     {
+      "at": "s1",
+      "do": "talk",
+      "who": "sup"
+     },
+     {
+      "at": "s2",
+      "dt": 0,
+      "do": "pick-up",
+      "who": "v0",
+      "target": "ap0",
+      "dur": 0.9,
+      "hand": "l"
+     },
+     {
+      "at": "s2",
+      "dt": 0.9,
+      "do": "release",
+      "who": "v0"
+     },
+     {
+      "at": "s2",
+      "dt": 0.9,
+      "do": "wear",
+      "who": "v0",
+      "item": "apron"
+     },
+     {
+      "at": "s2",
+      "dt": 1,
+      "do": "wear",
+      "who": "v0",
+      "item": "gloves"
+     },
+     {
+      "at": "s2",
+      "dt": 0.14,
+      "do": "pick-up",
+      "who": "v1",
+      "target": "ap1",
+      "dur": 0.9,
+      "hand": "l"
+     },
+     {
+      "at": "s2",
+      "dt": 1.04,
+      "do": "release",
+      "who": "v1"
+     },
+     {
+      "at": "s2",
+      "dt": 1.04,
+      "do": "wear",
+      "who": "v1",
+      "item": "apron"
+     },
+     {
+      "at": "s2",
+      "dt": 1.1400000000000001,
+      "do": "wear",
+      "who": "v1",
+      "item": "gloves"
+     },
+     {
+      "at": "s2",
+      "dt": 0.28,
+      "do": "pick-up",
+      "who": "v2",
+      "target": "ap2",
+      "dur": 0.9,
+      "hand": "l"
+     },
+     {
+      "at": "s2",
+      "dt": 1.1800000000000002,
+      "do": "release",
+      "who": "v2"
+     },
+     {
+      "at": "s2",
+      "dt": 1.1800000000000002,
+      "do": "wear",
+      "who": "v2",
+      "item": "apron"
+     },
+     {
+      "at": "s2",
+      "dt": 1.28,
+      "do": "wear",
+      "who": "v2",
+      "item": "gloves"
+     },
+     {
+      "at": "s2",
+      "dt": 0.42000000000000004,
+      "do": "pick-up",
+      "who": "v3",
+      "target": "ap3",
+      "dur": 0.9,
+      "hand": "l"
+     },
+     {
+      "at": "s2",
+      "dt": 1.32,
+      "do": "release",
+      "who": "v3"
+     },
+     {
+      "at": "s2",
+      "dt": 1.32,
+      "do": "wear",
+      "who": "v3",
+      "item": "apron"
+     },
+     {
+      "at": "s2",
+      "dt": 1.42,
+      "do": "wear",
+      "who": "v3",
+      "item": "gloves"
+     },
+     {
+      "at": "s2",
+      "dt": 0.4,
+      "do": "walk-to",
+      "who": "sup",
+      "x": 0.47,
+      "dur": 1.2
+     },
+     {
+      "at": "s3",
+      "dt": 0,
+      "do": "show",
+      "target": "bd0"
+     },
+     {
+      "at": "s3",
+      "dt": 0,
+      "do": "point",
+      "who": "sup",
+      "target": "v0",
+      "dur": 0.9
+     },
+     {
+      "at": "s3",
+      "dt": 0.45,
+      "do": "tick",
+      "target": "v0"
+     },
+     {
+      "at": "s3",
+      "dt": 0.6,
+      "do": "show",
+      "target": "bd1"
+     },
+     {
+      "at": "s3",
+      "dt": 0.6,
+      "do": "point",
+      "who": "sup",
+      "target": "v1",
+      "dur": 0.9
+     },
+     {
+      "at": "s3",
+      "dt": 1.05,
+      "do": "tick",
+      "target": "v1"
+     },
+     {
+      "at": "s3",
+      "dt": 1.2,
+      "do": "show",
+      "target": "bd2"
+     },
+     {
+      "at": "s3",
+      "dt": 1.2,
+      "do": "point",
+      "who": "sup",
+      "target": "v2",
+      "dur": 0.9
+     },
+     {
+      "at": "s3",
+      "dt": 1.65,
+      "do": "tick",
+      "target": "v2"
+     },
+     {
+      "at": "s3",
+      "dt": 1.7999999999999998,
+      "do": "show",
+      "target": "bd3"
+     },
+     {
+      "at": "s3",
+      "dt": 1.7999999999999998,
+      "do": "point",
+      "who": "sup",
+      "target": "v3",
+      "dur": 0.9
+     },
+     {
+      "at": "s3",
+      "dt": 2.25,
+      "do": "tick",
+      "target": "v3"
+     },
+     {
+      "at": "s3",
+      "do": "talk",
+      "who": "sup"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc2",
+   "chip": {
+    "tag": "PÅ SKIFTET",
+    "title": "Ren og skitten sone"
+   },
+   "type": "step-person",
+   "sentences": [
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "params": {
+    "place": "kitchen",
+    "cast": [
+     {
+      "id": "v3",
+      "role": "volunteer",
+      "seed": 3,
+      "look": {
+       "skin": "#f4d3b6",
+       "hair": "#d4ad5e",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.07,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v2",
+      "role": "volunteer",
+      "seed": 2,
+      "look": {
+       "skin": "#d8a47c",
+       "hair": "#8a4b2a",
+       "net": "#dff0fa",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.3,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.69,
+      "face": "left"
+     },
+     {
+      "id": "v1",
+      "role": "volunteer",
+      "seed": 1,
+      "look": {
+       "skin": "#8c5a3c",
+       "hair": "#1a1412",
+       "beard": 1,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.94,
+      "face": "left",
+      "apron": true,
+      "gloves": true
+     }
+    ],
+    "props": [
+     {
+      "id": "zc",
+      "kind": "zone",
+      "x": 0.84,
+      "w": 640,
+      "color": "green",
+      "hidden": true
+     },
+     {
+      "id": "zd",
+      "kind": "zone",
+      "x": 0.16,
+      "w": 640,
+      "color": "red",
+      "hidden": true
+     },
+     {
+      "id": "tD",
+      "kind": "table",
+      "x": 0.17,
+      "w": 420
+     },
+     {
+      "id": "tC",
+      "kind": "table",
+      "x": 0.85,
+      "w": 420
+     },
+     {
+      "id": "m",
+      "kind": "machine",
+      "x": 0.5,
+      "scale": 0.95
+     },
+     {
+      "id": "cd",
+      "kind": "crate",
+      "x": 0.14,
+      "on": "tD",
+      "load": "dirty"
+     },
+     {
+      "id": "ck",
+      "kind": "crate",
+      "x": 0.205,
+      "on": "tD",
+      "load": "cutlery",
+      "color": "light"
+     },
+     {
+      "id": "pc",
+      "kind": "plates",
+      "x": 0.8,
+      "on": "tC",
+      "n": 5
+     },
+     {
+      "id": "pc2",
+      "kind": "plates",
+      "x": 0.9,
+      "on": "tC",
+      "n": 3
+     },
+     {
+      "id": "cc",
+      "kind": "crate",
+      "x": 0.5,
+      "load": "plates",
+      "hidden": true,
+      "z": "front"
+     },
+     {
+      "id": "hr",
+      "kind": "hang",
+      "x": 0.84,
+      "text": "REN",
+      "color": "green",
+      "hidden": true
+     },
+     {
+      "id": "hs",
+      "kind": "hang",
+      "x": 0.16,
+      "text": "SKITTEN",
+      "color": "red",
+      "hidden": true
+     }
+    ],
+    "events": [
+     {
+      "at": "s4#3",
+      "do": "show",
+      "target": "zc"
+     },
+     {
+      "at": "s4#3",
+      "do": "show",
+      "target": "hr"
+     },
+     {
+      "at": "s4#5",
+      "do": "show",
+      "target": "zd"
+     },
+     {
+      "at": "s4#5",
+      "do": "show",
+      "target": "hs"
+     },
+     {
+      "at": "s4",
+      "do": "point",
+      "who": "sup",
+      "target": "zc",
+      "dur": 1.5,
+      "dt": 0.2
+     },
+     {
+      "at": "s4#5",
+      "do": "point",
+      "who": "sup",
+      "target": "zd",
+      "dur": 1.5
+     },
+     {
+      "at": "s4#5",
+      "do": "walk-to",
+      "who": "v2",
+      "x": 0.22,
+      "dur": 1.2
+     },
+     {
+      "at": "s4",
+      "do": "work",
+      "who": "v3",
+      "target": "cd",
+      "dur": 3.5
+     },
+     {
+      "at": "s5",
+      "do": "pick-up",
+      "who": "v2",
+      "target": "ck",
+      "dur": 0.9
+     },
+     {
+      "at": "s5",
+      "dt": 1,
+      "do": "walk-to",
+      "who": "v2",
+      "x": 0.385,
+      "dur": 1.5
+     },
+     {
+      "at": "s5#5",
+      "do": "state",
+      "target": "m",
+      "to": "open"
+     },
+     {
+      "at": "s5#9",
+      "do": "put-down",
+      "who": "v2",
+      "target": "ck",
+      "x": 0.43,
+      "dur": 0.9
+     },
+     {
+      "at": "s5#9",
+      "dt": 0.8,
+      "do": "state",
+      "target": "m",
+      "to": "running"
+     },
+     {
+      "at": "s6",
+      "do": "state",
+      "target": "m",
+      "to": "open"
+     },
+     {
+      "at": "s6",
+      "dt": 0.2,
+      "do": "show",
+      "target": "cc"
+     },
+     {
+      "at": "s6",
+      "dt": 0.3,
+      "do": "walk-to",
+      "who": "v1",
+      "x": 0.6,
+      "dur": 1.3
+     },
+     {
+      "at": "s6",
+      "dt": 1.6,
+      "do": "pick-up",
+      "who": "v1",
+      "target": "cc",
+      "dur": 0.9
+     },
+     {
+      "at": "s6",
+      "dt": 2.6,
+      "do": "walk-to",
+      "who": "v1",
+      "x": 0.8,
+      "dur": 1.4
+     },
+     {
+      "at": "s6",
+      "dt": 4.1,
+      "do": "put-down",
+      "who": "v1",
+      "target": "cc",
+      "on": "tC",
+      "dur": 0.9
+     },
+     {
+      "at": "s6.end",
+      "dt": -0.3,
+      "do": "tick",
+      "target": "tC"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc3",
+   "chip": {
+    "tag": "FØR SKIFTSLUTT",
+    "title": "Klar til neste lag"
+   },
+   "type": "step-person",
+   "sentences": [
+    "s7",
+    "s8",
+    "s9"
+   ],
+   "params": {
+    "place": "kitchen",
+    "cast": [
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.1,
+      "face": "right"
+     },
+     {
+      "id": "v0",
+      "role": "volunteer",
+      "seed": 0,
+      "look": {
+       "skin": "#f1c9a5",
+       "hair": "#3a2a20",
+       "glasses": 1,
+       "beard": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.33,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v1",
+      "role": "volunteer",
+      "seed": 1,
+      "look": {
+       "skin": "#8c5a3c",
+       "hair": "#1a1412",
+       "beard": 1,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.68,
+      "face": "left",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v3",
+      "role": "volunteer",
+      "seed": 3,
+      "look": {
+       "skin": "#f4d3b6",
+       "hair": "#d4ad5e",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.82,
+      "face": "left",
+      "apron": true,
+      "gloves": true
+     }
+    ],
+    "props": [
+     {
+      "id": "clock",
+      "kind": "clock",
+      "x": 0.12,
+      "y": 280,
+      "hour": 11,
+      "minute": 0,
+      "speed": 2.5
+     },
+     {
+      "id": "m",
+      "kind": "machine",
+      "x": 0.5,
+      "scale": 0.95
+     },
+     {
+      "id": "tL",
+      "kind": "table",
+      "x": 0.78,
+      "w": 420
+     },
+     {
+      "id": "cr",
+      "kind": "crate",
+      "x": 0.88,
+      "on": "tL"
+     }
+    ],
+    "events": [
+     {
+      "at": "s7",
+      "dt": 0.2,
+      "do": "label",
+      "target": "clock",
+      "text": "1 t",
+      "dur": 3.5,
+      "size": 52
+     },
+     {
+      "at": "s7#5",
+      "do": "state",
+      "target": "m",
+      "to": "open"
+     },
+     {
+      "at": "s7#5",
+      "do": "work",
+      "who": "v0",
+      "target": "m",
+      "dur": 2.5
+     },
+     {
+      "at": "s7.end",
+      "dt": -0.3,
+      "do": "state",
+      "target": "m",
+      "to": "on"
+     },
+     {
+      "at": "s8",
+      "dt": 0.2,
+      "do": "state",
+      "target": "m",
+      "to": "running"
+     },
+     {
+      "at": "s8",
+      "dt": 0.1,
+      "do": "point",
+      "who": "v1",
+      "target": "m",
+      "dur": 1.5
+     },
+     {
+      "at": "s8#6",
+      "do": "pulse",
+      "target": "m"
+     },
+     {
+      "at": "s8.end",
+      "dt": -0.4,
+      "do": "tick",
+      "target": "m"
+     },
+     {
+      "at": "s8",
+      "do": "talk",
+      "who": "sup",
+      "dur": 3
+     },
+     {
+      "at": "s9",
+      "dt": 0.1,
+      "do": "state",
+      "target": "m",
+      "to": "on"
+     },
+     {
+      "at": "s9",
+      "dt": 0.2,
+      "do": "work",
+      "who": "v0",
+      "target": "m",
+      "dur": 4.5
+     },
+     {
+      "at": "s9",
+      "dt": 0.4,
+      "do": "work",
+      "who": "v3",
+      "target": "tL",
+      "dur": 4.5
+     },
+     {
+      "at": "s9",
+      "dt": 5,
+      "do": "highlight",
+      "target": "m",
+      "dur": 2.2
+     },
+     {
+      "at": "s9.end",
+      "dt": -0.4,
+      "do": "tick",
+      "target": "m"
+     },
+     {
+      "at": "s9.end",
+      "dt": -0.2,
+      "do": "tick",
+      "target": "tL"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc4",
+   "chip": {
+    "tag": "PÅ SKIFTET",
+    "title": "Rapporter i gruppa"
+   },
+   "type": "device-screen",
+   "sentences": [
+    "s10"
+   ],
+   "params": {
+    "device": "phone",
+    "scale": 0.95,
+    "place": "plain",
+    "screen": {
+     "kind": "checklist",
+     "title": "Sjekkliste",
+     "items": [
+      {
+       "id": "a",
+       "text": "Maskinen vasket"
+      },
+      {
+       "id": "b",
+       "text": "Utstyr på plass"
+      },
+      {
+       "id": "c",
+       "text": "Området ryddet"
+      },
+      {
+       "id": "d",
+       "text": "Bilde tatt"
+      }
+     ],
+     "button": "Send til gruppa"
+    },
+    "events": [
+     {
+      "at": "s10",
+      "dt": 0.45,
+      "do": "tick",
+      "target": "a"
+     },
+     {
+      "at": "s10",
+      "dt": 1.1,
+      "do": "tick",
+      "target": "b"
+     },
+     {
+      "at": "s10",
+      "dt": 1.75,
+      "do": "tick",
+      "target": "c"
+     },
+     {
+      "at": "s10",
+      "dt": 2.4,
+      "do": "tick",
+      "target": "d"
+     },
+     {
+      "at": "s10#9",
+      "do": "press",
+      "target": "button"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc5",
+   "chip": {
+    "tag": "PÅ SKIFTET",
+    "title": "Rapporter i gruppa"
+   },
+   "transition": "wipe",
+   "type": "step-person",
+   "sentences": [
+    "s11"
+   ],
+   "params": {
+    "place": "kitchen",
+    "cast": [
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.18,
+      "face": "right"
+     },
+     {
+      "id": "v2",
+      "role": "volunteer",
+      "seed": 2,
+      "look": {
+       "skin": "#d8a47c",
+       "hair": "#8a4b2a",
+       "net": "#dff0fa",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.7,
+      "face": "left",
+      "apron": true,
+      "gloves": true
+     }
+    ],
+    "props": [
+     {
+      "id": "tA",
+      "kind": "table",
+      "x": 0.52,
+      "w": 460
+     },
+     {
+      "id": "pl",
+      "kind": "plates",
+      "x": 0.5,
+      "on": "tA",
+      "n": 5,
+      "dirty": true
+     },
+     {
+      "id": "cr",
+      "kind": "crate",
+      "x": 0.6,
+      "on": "tA",
+      "load": "dirty"
+     },
+     {
+      "id": "ph",
+      "kind": "icon",
+      "icon": "photo",
+      "x": 0.8,
+      "y": 330,
+      "r": 80,
+      "hidden": true
+     },
+     {
+      "id": "ok",
+      "kind": "icon",
+      "icon": "check",
+      "x": 0.9,
+      "y": 470,
+      "r": 52,
+      "hidden": true
+     },
+     {
+      "id": "mm",
+      "kind": "machine",
+      "x": 0.84,
+      "scale": 0.8
+     }
+    ],
+    "events": [
+     {
+      "at": "s11",
+      "dt": 0.1,
+      "do": "hold",
+      "who": "sup",
+      "item": "phone",
+      "pose": "photo"
+     },
+     {
+      "at": "s11#2",
+      "do": "pulse",
+      "target": "__h0"
+     },
+     {
+      "at": "s11#2",
+      "do": "highlight",
+      "target": "tA",
+      "dur": 2.2
+     },
+     {
+      "at": "s11#4",
+      "do": "show",
+      "target": "ph"
+     },
+     {
+      "at": "s11#10",
+      "do": "tick",
+      "target": "pl"
+     },
+     {
+      "at": "s11#13",
+      "do": "show",
+      "target": "ok"
+     },
+     {
+      "at": "s11",
+      "do": "work",
+      "who": "v2",
+      "target": "cr",
+      "dur": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc6",
+   "chip": {
+    "tag": "SIKKERHET FØRST",
+    "title": "Hvis noe skjer"
+   },
+   "type": "warning",
+   "sentences": [
+    "s12",
+    "s13"
+   ],
+   "params": {
+    "place": "plain",
+    "severity": "ok",
+    "icon": "firstaid",
+    "title": "Sikkerheten går foran",
+    "text": "Vaktsentralen · 113",
+    "events": [
+     {
+      "at": "s12",
+      "dt": 0.3,
+      "do": "pulse"
+     },
+     {
+      "at": "s13#7",
+      "do": "reveal",
+      "target": 1
+     },
+     {
+      "at": "s13#13",
+      "do": "pulse"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc7",
+   "chip": {
+    "tag": "SIKKERHET FØRST",
+    "title": "Hvis noe skjer"
+   },
+   "transition": "wipe",
+   "type": "device-screen",
+   "sentences": [
+    "s14"
+   ],
+   "params": {
+    "device": "phone",
+    "scale": 0.95,
+    "place": "plain",
+    "screen": {
+     "kind": "message",
+     "title": "BCC Event sikkerhet",
+     "messages": [
+      {
+       "id": "m1",
+       "from": "me",
+       "text": "Uønsket hendelse"
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": "s14#1",
+      "do": "reveal",
+      "target": "m1"
+     },
+     {
+      "at": "s14#4",
+      "do": "tap",
+      "target": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc8",
+   "chip": {
+    "tag": "SIKKERHET FØRST",
+    "title": "Hvis noe skjer"
+   },
+   "transition": "wipe",
+   "type": "step-person",
+   "sentences": [
+    "s15"
+   ],
+   "params": {
+    "place": "corridor",
+    "cast": [
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.3,
+      "face": "right"
+     },
+     {
+      "id": "v0",
+      "role": "volunteer",
+      "seed": 0,
+      "look": {
+       "skin": "#f1c9a5",
+       "hair": "#3a2a20",
+       "glasses": 1,
+       "beard": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.16,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v1",
+      "role": "volunteer",
+      "seed": 1,
+      "look": {
+       "skin": "#8c5a3c",
+       "hair": "#1a1412",
+       "beard": 1,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.26,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v2",
+      "role": "volunteer",
+      "seed": 2,
+      "look": {
+       "skin": "#d8a47c",
+       "hair": "#8a4b2a",
+       "net": "#dff0fa",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.36,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     },
+     {
+      "id": "v3",
+      "role": "volunteer",
+      "seed": 3,
+      "look": {
+       "skin": "#f4d3b6",
+       "hair": "#d4ad5e",
+       "beard": 0,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.46,
+      "face": "right",
+      "apron": true,
+      "gloves": true
+     }
+    ],
+    "props": [
+     {
+      "id": "door",
+      "kind": "door",
+      "x": 0.8
+     },
+     {
+      "id": "sign",
+      "kind": "exit-sign",
+      "x": 0.8,
+      "y": 270
+     },
+     {
+      "id": "al",
+      "kind": "alarm",
+      "x": 0.45,
+      "y": 300,
+      "state": "ringing"
+     }
+    ],
+    "events": [
+     {
+      "at": "s15#3",
+      "do": "state",
+      "target": "door",
+      "to": "open"
+     },
+     {
+      "at": "s15#4",
+      "do": "walk-to",
+      "who": "sup",
+      "x": 0.76,
+      "dur": 2.2
+     },
+     {
+      "at": "s15#4",
+      "dt": 0.25,
+      "do": "walk-to",
+      "who": "v0",
+      "x": 0.68,
+      "dur": 2.4
+     },
+     {
+      "at": "s15#4",
+      "dt": 0.5,
+      "do": "walk-to",
+      "who": "v1",
+      "x": 0.58,
+      "dur": 2.4
+     },
+     {
+      "at": "s15#4",
+      "dt": 0.75,
+      "do": "walk-to",
+      "who": "v2",
+      "x": 0.48,
+      "dur": 2.4
+     },
+     {
+      "at": "s15#4",
+      "dt": 1,
+      "do": "walk-to",
+      "who": "v3",
+      "x": 0.38,
+      "dur": 2.4
+     },
+     {
+      "at": "s15#10",
+      "do": "state",
+      "target": "al",
+      "to": "on"
+     },
+     {
+      "at": "s15#10",
+      "do": "talk",
+      "who": "sup",
+      "dur": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc9",
+   "chip": {
+    "tag": "SIKKERHET FØRST",
+    "title": "Hvis noe skjer"
+   },
+   "transition": "wipe",
+   "type": "step-person",
+   "sentences": [
+    "s16"
+   ],
+   "params": {
+    "place": "kitchen",
+    "cast": [
+     {
+      "id": "sup",
+      "role": "supervisor",
+      "seed": 9,
+      "look": {
+       "skin": "#e3b08a",
+       "beard": 0,
+       "glasses": 0
+      },
+      "x": 0.3,
+      "face": "right"
+     },
+     {
+      "id": "v1",
+      "role": "volunteer",
+      "seed": 1,
+      "look": {
+       "skin": "#8c5a3c",
+       "hair": "#1a1412",
+       "beard": 1,
+       "glasses": 0,
+       "hairStyle": "short"
+      },
+      "x": 0.88,
+      "face": "left",
+      "apron": true,
+      "gloves": true
+     }
+    ],
+    "props": [
+     {
+      "id": "m",
+      "kind": "machine",
+      "x": 0.58,
+      "scale": 1,
+      "state": "on"
+     },
+     {
+      "id": "tb",
+      "kind": "table",
+      "x": 0.14,
+      "w": 380
+     }
+    ],
+    "events": [
+     {
+      "at": "s16",
+      "dt": 0.2,
+      "do": "state",
+      "target": "m",
+      "to": "error"
+     },
+     {
+      "at": "s16#3",
+      "do": "point",
+      "who": "sup",
+      "target": "m",
+      "dur": 1.6
+     },
+     {
+      "at": "s16#3",
+      "do": "highlight",
+      "target": "m",
+      "dur": 2
+     },
+     {
+      "at": "s16#5",
+      "do": "hold",
+      "who": "sup",
+      "item": "phone",
+      "pose": "ear"
+     },
+     {
+      "at": "s16#6",
+      "do": "label",
+      "target": "sup",
+      "text": "fagansvarlig",
+      "dur": 2.2,
+      "size": 40
+     },
+     {
+      "at": "s16",
+      "do": "nod",
+      "who": "v1",
+      "dur": 1.5
+     }
+    ]
+   }
+  }
+ ]
+}

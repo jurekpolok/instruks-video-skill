@@ -1,0 +1,358 @@
+{
+ "chapter": null,
+ "scenes": [
+  {
+   "id": "sc1",
+   "chip": {
+    "tag": "APPEN",
+    "title": "Meld hendelse"
+   },
+   "type": "step-person",
+   "sentences": [
+    "s1"
+   ],
+   "params": {
+    "place": "office",
+    "cast": [
+     {
+      "id": "ola",
+      "role": "office",
+      "seed": 11,
+      "x": 0.3,
+      "face": "right",
+      "look": {
+       "hairStyle": "short",
+       "glasses": 1
+      }
+     },
+     {
+      "id": "kari",
+      "role": "office",
+      "seed": 4,
+      "x": 0.7,
+      "face": "left"
+     }
+    ],
+    "props": [
+     {
+      "id": "desk",
+      "kind": "desk",
+      "x": 0.52,
+      "w": 400
+     },
+     {
+      "id": "lap",
+      "kind": "laptop",
+      "x": 0.52,
+      "on": "desk"
+     },
+     {
+      "id": "ico",
+      "kind": "icon",
+      "icon": "warning",
+      "x": 0.5,
+      "y": 330,
+      "r": 70,
+      "color": "orange",
+      "hidden": true
+     }
+    ],
+    "events": [
+     {
+      "at": "s1",
+      "do": "walk-to",
+      "who": "ola",
+      "x": 0.36,
+      "dur": 1.2
+     },
+     {
+      "at": "s1#4",
+      "do": "point",
+      "who": "kari",
+      "target": "lap",
+      "dur": 1.6
+     },
+     {
+      "at": "s1#4",
+      "do": "show",
+      "target": "ico"
+     },
+     {
+      "at": "s1#8",
+      "do": "hold",
+      "who": "ola",
+      "item": "phone",
+      "pose": "photo"
+     },
+     {
+      "at": "s1#8",
+      "do": "talk",
+      "who": "kari"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc2",
+   "chip": {
+    "tag": "APPEN",
+    "title": "Meld hendelse"
+   },
+   "type": "device-screen",
+   "sentences": [
+    "s2"
+   ],
+   "params": {
+    "device": "phone",
+    "place": "plain",
+    "screen": {
+     "kind": "rows",
+     "title": "Hjem",
+     "items": [
+      {
+       "id": "r1",
+       "text": "Mine vakter",
+       "icon": "clock"
+      },
+      {
+       "id": "r2",
+       "text": "Meld hendelse",
+       "icon": "warning",
+       "color": "orange"
+      },
+      {
+       "id": "r3",
+       "text": "Sjekklister",
+       "icon": "check"
+      },
+      {
+       "id": "r4",
+       "text": "Kontakter",
+       "icon": "phone"
+      },
+      {
+       "id": "r5",
+       "text": "Innstillinger",
+       "icon": "gear"
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": "s2#1",
+      "do": "tap",
+      "target": "r2"
+     },
+     {
+      "at": "s2#1",
+      "dt": 0.2,
+      "do": "highlight",
+      "target": "r2",
+      "dur": 2.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc3",
+   "chip": {
+    "tag": "APPEN",
+    "title": "Fyll ut skjemaet"
+   },
+   "type": "picture-insert",
+   "sentences": [
+    "s3",
+    "s4"
+   ],
+   "params": {
+    "image": "images/skjema.svg",
+    "frame": "browser",
+    "place": "plain",
+    "callouts": [
+     {
+      "id": "c1",
+      "text": "Velg type",
+      "x": 0.5,
+      "y": 0.3,
+      "side": "right"
+     },
+     {
+      "id": "c2",
+      "text": "Kort beskrivelse",
+      "x": 0.4,
+      "y": 0.55,
+      "side": "left"
+     },
+     {
+      "id": "c3",
+      "text": "Legg ved bilde",
+      "x": 0.12,
+      "y": 0.78,
+      "side": "left"
+     },
+     {
+      "id": "c4",
+      "text": "Send inn",
+      "x": 0.8,
+      "y": 0.88,
+      "side": "right"
+     }
+    ],
+    "events": [
+     {
+      "at": "s3#1",
+      "do": "callout",
+      "target": "c1"
+     },
+     {
+      "at": "s3#4",
+      "do": "callout",
+      "target": "c2"
+     },
+     {
+      "at": "s3#8",
+      "do": "callout",
+      "target": "c3"
+     },
+     {
+      "at": "s3#8",
+      "do": "highlight",
+      "box": [
+       0.05,
+       0.7,
+       0.17,
+       0.2
+      ],
+      "dur": 2
+     },
+     {
+      "at": "s4#2",
+      "do": "callout",
+      "target": "c4"
+     },
+     {
+      "at": "s4#2",
+      "do": "zoom",
+      "x": 0.8,
+      "y": 0.85,
+      "zoom": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc4",
+   "chip": {
+    "tag": "APPEN",
+    "title": "Før du sender"
+   },
+   "type": "device-screen",
+   "sentences": [
+    "s5"
+   ],
+   "params": {
+    "device": "tablet",
+    "place": "plain",
+    "screen": {
+     "kind": "checklist",
+     "title": "Sjekk før sending",
+     "items": [
+      {
+       "id": "a",
+       "text": "Hva skjedde? Skriv kort og klart"
+      },
+      {
+       "id": "b",
+       "text": "Hvor skjedde det? Oppgi sted"
+      },
+      {
+       "id": "c",
+       "text": "Når skjedde det? Dato og klokkeslett"
+      },
+      {
+       "id": "d",
+       "text": "Ble noen skadet? Si fra med en gang"
+      },
+      {
+       "id": "e",
+       "text": "Bilde lagt ved, hvis mulig"
+      }
+     ],
+     "button": "Alt er sjekket"
+    },
+    "events": [
+     {
+      "at": "s5#1",
+      "do": "tick",
+      "target": "a"
+     },
+     {
+      "at": "s5#2",
+      "do": "tick",
+      "target": "b"
+     },
+     {
+      "at": "s5#3",
+      "do": "tick",
+      "target": "c"
+     },
+     {
+      "at": "s5#4",
+      "do": "tick",
+      "target": "d"
+     },
+     {
+      "at": "s5#5",
+      "do": "tick",
+      "target": "e"
+     },
+     {
+      "at": "s5.end",
+      "do": "press",
+      "target": "button"
+     },
+     {
+      "at": "s5#2",
+      "do": "label",
+      "target": "b",
+      "text": "Husk sted",
+      "dur": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc5",
+   "chip": {
+    "tag": "APPEN",
+    "title": "Etter innsending"
+   },
+   "type": "sign-label",
+   "sentences": [
+    "s6"
+   ],
+   "params": {
+    "text": "Sendt til HMS",
+    "sub": "Du får svar i appen",
+    "icon": "mail",
+    "color": "green",
+    "place": "office",
+    "events": [
+     {
+      "at": "s6",
+      "do": "pulse"
+     },
+     {
+      "at": "s6#4",
+      "do": "sub"
+     },
+     {
+      "at": "s6.end",
+      "dt": -0.4,
+      "do": "tick"
+     }
+    ]
+   }
+  }
+ ]
+}

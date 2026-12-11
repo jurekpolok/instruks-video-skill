@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+voices/
+projects/
+.DS_Store
+out/
+*.silent.mp4
+.omc/

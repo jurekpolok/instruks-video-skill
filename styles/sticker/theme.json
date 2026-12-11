@@ -1,0 +1,5 @@
+{"name":"sticker","label":"Sticker explainer","noWipe":true,"module":"theme.js",
+ "palette":{"mint":"#cdeedd","steel":"#d6dde0"},
+ "bg":[],
+ "fg":[{"op":"outline","color":"#ffffff","px":14},{"op":"shadow","dx":0,"dy":10,"blur":22,"color":"rgba(8,20,30,0.32)"}],
+ "post":[]}

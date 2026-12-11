@@ -1,0 +1,4 @@
+{"name":"paper-cutout","label":"Paper cut-out","noWipe":true,"module":"theme.js",
+ "palette":{"shadow":"rgba(60,40,10,0.14)"},
+ "params":{"wobble":1.1,"grain":0.38,"relief":0.55,"fold":0.5,"plants":true},
+ "bg":[],"fg":[],"post":[]}

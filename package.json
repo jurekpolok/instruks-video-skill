@@ -1,0 +1,12 @@
+{
+  "name": "instruks-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude skill: turn an instruction document into a narrated 16:9 instruction video",
+  "dependencies": {
+    "@fontsource/montserrat": "^5.1.0",
+    "mammoth": "^1.8.0",
+    "playwright-core": "^1.48.0"
+  }
+}

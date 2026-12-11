@@ -1,0 +1,2 @@
+{"name":"blueprint","label":"Blueprint","palette":{},"module":"theme.js",
+ "params":{"sheet":"#1a56a0","sheetDark":"#0f3a73","line":"#eaf4ff","edge":52,"revealSec":1.5,"fillKeep":0.45,"bgEdgeAlpha":0.2,"grid":24,"frame":true,"titleBlock":true}}
