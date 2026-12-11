@@ -32,7 +32,8 @@ window.ready = (async () => {
   }
   function chapterCard(t) {
     if (!ch || t > tl.chapterEnd + 0.1) return; G.setCtx(out);
-    if (theme.custom?.chapterCard) { theme.custom.chapterCard({ out, t, ch, end: tl.chapterEnd }); return; }   // optional theme-drawn chapter card (paper-cutout: cardstock card) const { W, H, seg, ioc, ctx } = G; const E = tl.chapterEnd;
+    if (theme.custom?.chapterCard) { theme.custom.chapterCard({ out, t, ch, end: tl.chapterEnd }); return; }   // optional theme-drawn chapter card (paper-cutout: cardstock card)
+    const { W, H, seg, ioc, ctx } = G; const E = tl.chapterEnd;
     const o1 = -(W + 320) * ioc(seg(t, E - 0.46, E + .04)), o2 = -(W + 320) * ioc(seg(t, E - .38, E + .07));
     if (t < 0.08) { ctx.fillStyle = G.C.green; ctx.fillRect(0, 0, W, H); return; }
     const shape = () => { ctx.beginPath(); ctx.moveTo(-400, 0); ctx.lineTo(W, 0); ctx.quadraticCurveTo(W + 220, H / 2, W, H); ctx.lineTo(-400, H); ctx.closePath(); };
