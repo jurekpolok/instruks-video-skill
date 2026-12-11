@@ -23,8 +23,8 @@ if [ -z "$CHROME" ]; then
 fi
 [ -n "$CHROME" ] && [ -x "$CHROME" ] && ok "CHROME=$CHROME" || bad "Chrome not found (install Google Chrome or set CHROME=/path)"
 # Python: Piper needs onnxruntime wheels, prefer 3.12/3.11/3.13 over very new releases
-PY=""
-for p in python3.12 python3.11 python3.13 python3.10 python3; do command -v $p >/dev/null && { PY=$(command -v $p); break; }; done
+PY="${PYTHON:-}"
+[ -n "$PY" ] || for p in python3.12 python3.11 python3.13 python3.10 python3; do command -v $p >/dev/null && { PY=$(command -v $p); break; }; done
 [ -n "$PY" ] && ok "python $($PY -V 2>&1 | awk '{print $2}')" || bad "python3 missing (brew install python@3.12)"
 [ "$FAIL" = 1 ] && { echo "setup stopped: fix the lines above"; exit 1; }
 

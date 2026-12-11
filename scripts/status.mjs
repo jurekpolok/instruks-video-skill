@@ -21,7 +21,7 @@ const asks = ['style', 'lang', 'pace'].filter((k) => !proj[k]);
 const S = '\x20', node = 'node ' + R + '/scripts/', py = R + '/.venv/bin/python ' + R + '/scripts/';
 const steps = [];
 const add = (n, state, cmd) => steps.push({ n, state, cmd });
-add('ingest', T.doc ? 'done' : 'todo', `${node}ingest.mjs <source> --project ${P}`);
+add('ingest', (T.doc || proj.translation) ? 'done' : 'todo', `${node}ingest.mjs <source> --project ${P}`);
 add('choices', asks.length ? 'todo' : 'done', asks.length ? 'ASK the user: ' + asks.join(', ') + ' (+ voice, length), then edit project.json' : '');
 const marked = hasPlan ? (fs.readFileSync(planTxt, 'utf8').match(/\|\s*~/g) || []).length : 0;
 add('plan', !hasPlan ? 'todo' : T.plan < T.doc ? 'stale' : exp && !exp.ok ? 'stale' : marked ? 'todo' : 'done',

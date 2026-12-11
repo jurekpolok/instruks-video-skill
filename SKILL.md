@@ -1,6 +1,6 @@
 ---
 name: instruks-video
-description: Turn an instruction document (Markdown, Word .docx, text, or a Craft Docs export with images) into a finished narrated 16:9 instruction video with captions, and a local review page for revision notes. Use when the user says "instruction video", "instruksjonsvideo", "lag en video av denne instruksjonen", "make a how-to video from this doc", "docs to video", "gjør denne veiledningen om til video", or hands over a guide/SOP/Craft page and wants a video. Free local Piper voice by default (Norwegian, English; optional de nl fr es it pt pl sv da fi); other languages via ElevenLabs. Never posts or uploads anything.
+description: Turn an instruction document (Markdown, Word .docx, text, or a Craft Docs export with images) into a finished narrated 16:9 instruction video with captions, and a local review page for revision notes. Use when the user says "instruction video", "instruksjonsvideo", "lag en video av denne instruksjonen", "make a how-to video from this doc", "docs to video", "gjør denne veiledningen om til video", or hands over a guide/SOP/Craft page and wants a video. Free local Piper voice (Norwegian, English; optional de nl fr es it pt pl sv da fi). Never posts or uploads anything.
 ---
 
 # instruks-video
@@ -23,8 +23,8 @@ node $SK/scripts/ingest.mjs <file.md|.docx|.txt|.zip|craft-folder> --project <pr
 Craft Docs: export the page as Markdown with assets (or zip). Read the one-line summary and the WARN lines only (missing images, long sections).
 
 ## 2. Ask the user: ONE message with all of this
-1. Narration language (never assume; nb, en, en-gb, de, nl, fr, es, it, pt, pl, sv, da, fi; only the installed ones work: `ls $SK/voices/*.onnx`). 2. Style: `flat-vector`, `sticker`, `blueprint`, `tech-line`, `paper-cutout` (previews in `$SK/docs/previews/`). 3. Voice: `piper` (free, default) or `elevenlabs` (only if env `ELEVENLABS_API_KEY` is set; then ask for the voice id). 4. Pace: `calm` (long pauses, much screen text), `normal`, `brisk`. 5. Rough length and anything to leave out. Mention the ingest WARN lines.
-Write the answers with `scene.mjs <project> style <name>`, `scene.mjs <project> pace <p>`, and `lang`/`voice` in `project.json` (small edit). Do not continue until answered.
+1. Narration language (never assume; nb, en, en-gb, de, nl, fr, es, it, pt, pl, sv, da, fi; only the installed ones work: `ls $SK/voices/*.onnx`). 2. Style: `flat-vector`, `sticker`, `blueprint`, `tech-line`, `paper-cutout` (previews in `$SK/docs/previews/`). 3. Voice: do not ask; the built-in free Piper voice is used. Only if env `ELEVENLABS_API_KEY` is set may you also offer `elevenlabs` as an optional extra (then ask for the voice id); never mention it otherwise. 4. Pace: `calm` (long pauses, much screen text), `normal`, `brisk`. 5. Rough length and anything to leave out. Mention the ingest WARN lines.
+Write the answers with `scene.mjs <project> style <name>`, `scene.mjs <project> pace <p>`, and `lang` in `project.json` (small edit, e.g. `"lang": "en"`; voice stays the Piper default). Do not continue until answered.
 
 ## 3. Plan (scripts write it, you do not)
 ```
@@ -46,9 +46,7 @@ Every patch re-expands and prints what changed plus the stale steps. After bulk 
 node $SK/scripts/pace.mjs <project>      # reading holds + estimated length: tell the user; adjust if far from the wish
 node $SK/scripts/check.mjs <project>     # layout lint, exit 1 on problems. Works before voice (ESTIMATED timing, says so) and exact after voice; re-run it after step 5
 ```
-Order: expand -> pace -> check (optional here) -> voice -> check (exact) -> sheet. "frozen" lines on checklist/summary scenes with long reading holds are advisory.
-```
-```
+Order: expand -> pace -> check (optional here) -> voice -> check (exact) -> sheet. "frozen" lines on checklist/summary scenes with long reading holds are advisory. A `words ... need` line suggests a total `pauseAfter` (it replaces the automatic reading hold): `scene.mjs <project> set sc2.pauseAfter 3`.
 Existing project without plan.txt: `node $SK/scripts/dsl.mjs dump <project>` makes one from scenes.json + script.json.
 
 ## 5. Voice
@@ -62,7 +60,7 @@ node $SK/scripts/render.mjs <project> stills sc2,sc8,45.5   # scene ids or secon
 node $SK/scripts/render.mjs <project> video
 $SK/scripts/finish.sh <project> v1                   # mix + mux, prints levels and duration check
 ```
-Read `out/sheet.jpg` once (overlaps, clipped labels, wrong image, empty frames). Fix with patches, `check.mjs`, re-sheet. `finish.sh` writes `out/<name>.mp4` (voice only, no music).
+Read `out/sheet.jpg` once (overlaps, clipped labels, wrong image, empty frames). Fix with patches, `check.mjs`, re-sheet. `finish.sh` writes `out/<name>.mp4` (voice only).
 
 ## 7. Review and revisions
 `node $SK/scripts/review.mjs <project>` opens the editing-table page; the user adds timed notes and says "done". Then:
@@ -73,7 +71,7 @@ node $SK/scripts/status.mjs <project>     # plan/pace/voice/render/finish: done|
 Map each note time to its scene (`scene.mjs list`, timing from `status`/`pace` output), change ONLY what the note asks with `scene.mjs` patches (never rewrite files), then run only the stale steps (sentence edits: voice + render + finish; scene edits: render + finish; style/pace: pace + voice + render + finish). Finish with the next label (`v2`, `v3`...). Mark handled notes: `notes.mjs <project> --done id1,id2 --reply "short text"`. Ask when a note is ambiguous. `review.mjs <project> --version v1` compares an older cut.
 
 ## 8. Other languages (ASK at the end, every time)
-After `finish.sh` (and again once the review loop is closed) ask the user exactly: **"Do you also want this video in other languages? Available: <installed Piper languages from `ls $SK/voices/*.onnx`, as language names>, plus others via ElevenLabs."** If yes (languages chosen):
+After `finish.sh` (and again once the review loop is closed) ask the user exactly: **"Do you also want this video in other languages? Available: <installed Piper languages from `ls $SK/voices/*.onnx`, as language names>."** If yes (languages chosen):
 ```
 node $SK/scripts/translate.mjs <project> --to de,nl --run     # [--model sonnet|haiku] [--glossary terms.txt] [--out dir]
 ```
@@ -85,6 +83,6 @@ The skill works with any model. The heavy text step (turning the document into s
 ## Rules
 - Never post, upload, email or publish anything; the output stays in the project folder.
 - Never print, log or store secrets. The ElevenLabs key is read only from env `ELEVENLABS_API_KEY`; one request per video, never retried in a loop. `draft.mjs` sends only the DSL spec, plan.txt, language and pace to the model.
-- Language, style, pace and voice are the user's choice: always ask, never default silently.
+- Language, style and pace are the user's choice: always ask, never default silently. The voice is Piper unless the user has set ELEVENLABS_API_KEY and wants ElevenLabs.
 - If a script fails, read its one-line error, fix the input (plan.txt via patches), not the script. If setup problems persist, tell the user which tool is missing.
 - Do not touch `engine/`, `library/`, `styles/` unless the user asks for engine changes. `scenes.json`/`script.json` are generated: edit `plan.txt` only.

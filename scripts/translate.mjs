@@ -27,7 +27,7 @@ if (!fs.existsSync(planPath(src))) die('no plan.txt in the source project (run a
 const VOX = readJson(path.join(ROOT, 'scripts/voices.json'), { langs: {} }).langs;
 const ent = (l) => { const v = VOX[l]; return v && v.alias ? VOX[v.alias] : v; };
 const known = Object.keys(VOX).join(', ');
-for (const l of to) if (!ent(l)) die(`unsupported language "${l}". Piper languages: ${known}. Other languages: use ElevenLabs (set voice.engine/voice id by hand in a copy of the project).`);
+for (const l of to) if (!ent(l)) die(`unsupported language "${l}". Piper languages: ${known}. Other languages need an own Piper voice; if you have set ELEVENLABS_API_KEY you can set voice.engine/voice id by hand in a copy of the project.`);
 const proj = readJson(path.join(src, 'project.json'), {});
 const srcLang = (proj.lang || '').toLowerCase();
 if (!srcLang) die('source project.json has no lang');

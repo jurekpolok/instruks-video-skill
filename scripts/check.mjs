@@ -51,6 +51,7 @@ if (!fs.existsSync(tPath)) {
   fs.writeFileSync(tPath, JSON.stringify({ duration: +(t + shift).toFixed(3), pace: proj.pace, estimated: true, sentences: sj, scenes: sc }));
   console.log('NOTE no timing.json yet: checking with ESTIMATED timing (run voice.py, then check again for exact results)');
 }
+const holdOf = {}; try { for (const x of JSON.parse(fs.readFileSync(tPath, 'utf8')).scenes || []) holdOf[x.id] = x.hold || 0; } catch {}
 const t0wall = Date.now();
 let eng; try { eng = await openEngine(project, style || proj.style); } catch (e) { if (estimated) fs.rmSync(tPath, { force: true }); throw e; }
 try {
@@ -61,7 +62,7 @@ try {
     const start = si === 0 ? Math.max(sc.t0, sc.chipStart, hasCh ? chapterEnd + 0.3 : 0) : sc.t0, end = sc.t1, len = end - start;
     if (len < MINSCENE - 0.01) P(sc.id, null, 'short', `scene lasts only ${len.toFixed(1)} s (pace minimum ${MINSCENE} s)`, 'merge with a neighbour scene or add a sentence / "pauseAfter"');
     const words = onScreenWords(sceneById[sc.id]);
-    if (words >= 6 && words / RATE > len + 0.05) P(sc.id, null, 'words', `${words} on-screen words need ${(words / RATE).toFixed(1)} s at ${RATE} words/s, scene lasts ${len.toFixed(1)} s`, `shorten the on-screen text, split the scene, or set "pauseAfter": ${Math.ceil(words / RATE - len + 0.3)} on ${sc.id}`);
+    if (words >= 6 && words / RATE > len + 0.05) P(sc.id, null, 'words', `${words} on-screen words need ${(words / RATE).toFixed(1)} s at ${RATE} words/s, scene lasts ${len.toFixed(1)} s`, `shorten the on-screen text, split the scene, or set "pauseAfter": ${Math.ceil((holdOf[sc.id] || 0) + words / RATE - len + 0.3)} on ${sc.id} (pauseAfter replaces the current hold of ${(holdOf[sc.id] || 0).toFixed(1)} s)`);
     const lo = start + 0.5, hi = end - 0.15, keys = new Set(), add = t => { if (t >= lo - 1e-6 && t <= hi) keys.add(+t.toFixed(2)); };
     add(lo); add((start + end) / 2); add(end - 0.4); add(end - 0.2);
     for (const e of sc.events) { add(e.T + 0.6); if (e.dur > 0.8) add(e.T + e.dur + 0.1); }

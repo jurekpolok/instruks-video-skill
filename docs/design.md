@@ -16,13 +16,13 @@ Works for anyone with a Claude licence (Claude Code on a Mac). No paid accounts 
 | Step | Done by | Output |
 |---|---|---|
 | 1 Ingest | script `ingest` (md/docx/craft export + images, no AI) | `doc.json` (headings, steps, image refs, word counts) |
-| 2 Ask | AI: language, style, voice (Piper or ElevenLabs), length | choices in `project.json` |
+| 2 Ask | AI: language, style, length (voice is Piper; ElevenLabs only if the user has set ELEVENLABS_API_KEY) | choices in `project.json` |
 | 3 Script | AI writes spoken script, one sentence per entry, from `doc.json` only | `script.md` (manus) + `script.json` |
 | 4 Scene plan | AI picks scene types from the library and fills params | `scenes.json` (validated by script) |
 | 5 Style preview | script renders the first 2 scenes in each style as stills | `preview.png` for the user's pick |
 | 6 Voice | script: Piper per sentence (exact durations), word timings estimated | `vo.wav`, `captions.json` |
 | 7 Render | script: Playwright frames to ffmpeg, parts if needed | `silent.mp4` |
-| 8 Mix + finish | script: voice only (no music), -14 LUFS | `<name>.mp4` |
+| 8 Mix + finish | script: voice only, -14 LUFS | `<name>.mp4` |
 | 9 Review | script starts a local review page (the editing-table app) | `notes.json` + copyable text |
 | 10 Revise | AI reads only open notes, edits `scenes.json`/`script.json`, scripts re-run changed steps | new version |
 
@@ -30,7 +30,7 @@ Works for anyone with a Claude licence (Claude Code on a Mac). No paid accounts 
 1. **One shared vector scene engine, five 2D styles as themes** (flat vector, sticker, blueprint, tech-line, paper cut-out): one scene library
    (people, machine, sign, checklist, phone, picture insert, step list, warning), themes change look via SVG filters and CSS (outline, paper texture,
    line-only, grid). Reason: hand-coding each style per video would cost many tokens. Trade-off: the result is in the same family as the approved
-   previews, not pixel-identical. Clean 3D (three.js) is kept as a later add-on pack, not v1.
+   previews, not pixel-identical.
 2. **Look = the approved previews** (user decision 11 Dec 2026: official tokens not needed): BCC green #1f8a5b / #2fb37a, ink #0f2a1f, hi-vis #e8f03a, shirt blue #2b4c9b, Montserrat 600/700/800.
 3. **Pictures**: user images shown as inserts in a themed frame (screenshots, site photos); also used as reference by the AI when picking scene types.
 

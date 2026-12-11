@@ -87,6 +87,7 @@ def word_times(text, start, end):
 def piper_clip(voice, text, ls, cache_dir, key):
     out = os.path.join(cache_dir, key + '.wav')
     if os.path.exists(out): return out, False
+    import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)
     from piper import SynthesisConfig
     raw = os.path.join(cache_dir, key + '.raw.wav')
     cfg = SynthesisConfig(length_scale=ls)
@@ -109,6 +110,7 @@ def run_piper(sentences, vname, ls, gap_s, project):
     onnx = os.path.join(VOICES_DIR, vname + '.onnx')
     if not os.path.exists(onnx):
         die(f'voice {vname} not installed. Run scripts/setup.sh --langs <code> (or --langs all).')
+    import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)
     from piper import PiperVoice
     voice = PiperVoice.load(onnx)
     cache = os.path.join(project, 'audio', 'cache'); os.makedirs(cache, exist_ok=True)
