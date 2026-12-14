@@ -199,7 +199,7 @@ function actorFrame(S, c, t) {
   return { x, ph, amp, dir, turn, talk, nod, g, gw, gT, tgtEv, moveDir };
 }
 
-function visibleActor(S, c, t) { const v = visAt(c, t, c.hidden); return v.v ? { k: outBack(seg(t, v.T0, v.T0 + 0.4), 1.2), T0: v.T0 } : (v.T0 > -1e8 && t - v.T0 < 0.3 ? { k: 1 - seg(t, v.T0, v.T0 + 0.3), T0: v.T0 } : null); }
+function visibleActor(S, c, t) { const v = visAt(c, t, c.hidden); return v.v ? { k: globalThis.THEME_HOOKS?.popScale ? globalThis.THEME_HOOKS.popScale(seg(t, v.T0, v.T0 + 0.3)) : outBack(seg(t, v.T0, v.T0 + 0.4), 1.2), T0: v.T0 } : (v.T0 > -1e8 && t - v.T0 < 0.3 ? { k: 1 - seg(t, v.T0, v.T0 + 0.3), T0: v.T0 } : null); }
 
 const POSE = { carry: [64, -232], front: [70, -222], photo: [64, -372], ear: [50, -366], chest: [54, -262] };
 
@@ -216,7 +216,7 @@ export function draw(S, t) {
   for (const c of S.cast) { const f = actorFrame(S, c, t); af[c.id] = f; S.frames[c.id] = { x: f.x, s: c.s }; }
   // back props
   onFg(() => {
-    if (P0.decor !== false) for (const d of decorFor(S.place, fy)) scope({ id: 'decor-' + d.id, kind: 'decor', x: (d.box[0] + d.box[2]) / 2, bb: d.box, floor: false, zone: null, box: d.box, T0: null }, d.draw);   // set dressing (kitchen counters/hood/racks, changing-room lockers/bench), library/decor.js
+    if (P0.decor !== false && globalThis.THEME_HOOKS?.decor !== false) for (const d of decorFor(S.place, fy)) scope({ id: 'decor-' + d.id, kind: 'decor', x: (d.box[0] + d.box[2]) / 2, bb: d.box, floor: false, zone: null, box: d.box, T0: null }, d.draw);   // set dressing (kitchen counters/hood/racks, changing-room lockers/bench), library/decor.js
     for (const p of S.props) {
       const f = S.pframes[p.id]; if (!f || f.holder || p.z === 'front') continue;
       drawProp(S, p, f, t);
@@ -303,12 +303,13 @@ function drawProp0(S, p, f, t, hx, hy, held) {
   const st = stateAt(p, t); st.age = t - S.sc.t0; st.T0 = st.T0 > -1e8 ? st.T0 : (p.states?.[0]?.T ?? 0);
   if (p.kind === 'zone') { const sv = (p.vis || [])[0]; st.draw = seg(t, sv ? sv.T : S.sc.t0, (sv ? sv.T : S.sc.t0) + 0.8); st.T0 = sv ? sv.T : S.sc.t0; }
   if (p.kind === 'hang') { const sv = (p.vis || [])[0]; st.k = seg(t, sv ? sv.T : S.sc.t0, (sv ? sv.T : S.sc.t0) + 0.5); }
-  let scale = 1; const vis = f.vis; if (vis && vis.T0 > -1e8 && vis.v) scale = outBack(seg(t, vis.T0, vis.T0 + 0.4), 1.2);
+  let scale = 1; const vis = f.vis; if (vis && vis.T0 > -1e8 && vis.v) scale = globalThis.THEME_HOOKS?.popScale ? globalThis.THEME_HOOKS.popScale(seg(t, vis.T0, vis.T0 + 0.3)) : outBack(seg(t, vis.T0, vis.T0 + 0.4), 1.2);   // theme hook popScale(p 0..1): own pop-in curve (sticker)
   for (const e of S.events) if (e.do === 'pulse' && e.target === p.id) scale *= 1 + 0.12 * win(t, e.T, e.T + e.dur, 0.25);
   const x = held ? hx : f.x, y = held ? hy : f.base;
   ctx.save(); if (scale !== 1) { const cy = held ? y : y - f.sz.h / 2; ctx.translate(x, cy); ctx.scale(scale, scale); ctx.translate(-x, -cy); }
   if (p.kind === 'machine' && f.kd) st.btn = win(t, ...(btnWindow(S, p) || [-9, -9]), 0.1);
-  f.kd.draw(p, x, y, t, st, S); ctx.restore();
+  if (!(globalThis.THEME_HOOKS?.prop?.(p, x, y, t, st, S, f.sz, held))) f.kd.draw(p, x, y, t, st, S);   // theme hook prop(...) -> true when the theme drew the prop itself (sticker)
+  ctx.restore();
 }
 function btnWindow(S, p) { const e = (p.states || [])[0]; return e ? [e.T - 0.2, e.T + 0.3] : null; }
 
