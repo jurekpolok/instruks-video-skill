@@ -45,7 +45,11 @@ const rx = (...lists) => {
   return f.length ? new RegExp('(?:^|[^\\p{L}])(?:' + f.join('|') + ')', 'iu') : /(?!)/;
 };
 const kw = (k) => [...(KW[k]?.[L2] || []), ...(L2 === 'en' ? [] : KW[k]?.en || [])];
-const R = { strong: rx(kw('ui_strong')), weak: rx(kw('ui_weak')), type: rx(kw('type_verbs')), phone: rx(kw('phone')), tablet: rx(kw('tablet')), machine: rx(kw('machine')), never: rx(kw('never')), always: rx(kw('always')), group: rx(kw('group')), needs: rx(kw('needs')), printer: rx(KW.printer), coffee: rx(KW.coffee) };
+const R = { strong: rx(kw('ui_strong')), weak: rx(kw('ui_weak')), type: rx(kw('type_verbs')), phone: rx(kw('phone')), tablet: rx(kw('tablet')), machine: rx(kw('machine')), never: rx(kw('never')), always: rx(kw('always')), group: rx(kw('group')), needs: rx(kw('needs')), printer: rx(KW.printer), coffee: rx(KW.coffee),
+  give: rx(kw('give')), giveObj: rx(kw('give_object')), greet: rx(kw('greet')), checkAll: rx(kw('check_all')), listLead: rx(kw('list_lead')) };
+// appliance compounds are matched INSIDE a word (oppvaskmaskinen), unlike the word-start tables above
+R.machineC = (() => { const f = kw('machine_compound').filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); return f.length ? new RegExp('(?:' + f.join('|') + ')', 'iu') : /(?!)/; })();
+const JOINER = new Set(String(KW.joiner || '').split(/\s+/).filter(Boolean)), COPULA = new Set(String(KW.copula || '').split(/\s+/).filter(Boolean));
 const SET = (k) => new Set(String(KW[k] || '').split(/\s+/).filter(Boolean));
 const BREAK = SET('break'), INNER = SET('inner'), PREP = SET('prep'), STOP = SET('stop'), POSS = SET('possessive'), PART = SET('particle');
 if (L2 === 'sv') PART.add('in');
@@ -114,6 +118,18 @@ function uiLabel(text) {
   }
   return '';
 }
+// proper name in the middle of a sentence ("Event Desk", "Konferansesenter Nord"): every token capitalised, no acronyms, no dashes; verbatim only
+function signLabel(text) {
+  const t = strip(text).split(' ');
+  for (let i = 1; i < t.length; i++) {
+    if (/[.!?:]$/.test(t[i - 1]) || !/^\p{Lu}\p{Ll}[\p{L}\p{N}]*[,;.!?]?$/u.test(t[i])) continue;
+    const run = [t[i].replace(/[,;.!?]+$/, '')]; let done = /[,;.!?]$/.test(t[i]);
+    for (let j = i + 1; j < t.length && !done && run.length < 3; j++) { if (!/^\p{Lu}\p{Ll}[\p{L}\p{N}]*[,;.!?]?$/u.test(t[j])) break; run.push(t[j].replace(/[,;.!?]+$/, '')); done = /[,;.!?]$/.test(t[j]); }
+    const s = run.join(' ');
+    if (!/-(appen|app)$/i.test(s) && s.length >= 4 && s.length <= 28) return s;
+  }
+  return '';
+}
 function splitLong(s) {
   const w = words(s);
   if (w.length <= 16) return [s];
@@ -170,14 +186,19 @@ function unit(text, img, para) {
   const u = { text: t, sents, title, label, verb: verbOf(t), img };
   const printOut = /skriv ut|print\b|ausdruck|drucke|skriv ud|skriv ut/i.test(t);
   const uiVerb = VERBS.point.test(t) || VERBS.work.test(t);
-  const strong = !para && (R.strong.test(t) || R.phone.test(t) || (!!label && uiVerb)), machine = R.machine.test(t);
+  const strong = !para && (R.strong.test(t) || R.phone.test(t) || (!!label && uiVerb)), machine = R.machine.test(t) || R.machineC.test(t);
+  const sign = signLabel(t);   // a proper name in the sentence (a place, a desk): a sign in the scene, not a screen
   if (img) u.kind = 'pic';
   else if (R.never.test(t) || R.always.test(t)) u.kind = 'rule';
   else if (printOut && machine && !label) u.kind = 'machine';
   else if (strong) u.kind = 'device';
   else if (machine) u.kind = 'machine';
-  else if (R.group.test(t)) u.kind = 'group';
+  else if (sign && verbatim && !R.checkAll.test(t)) { u.kind = 'people'; u.sign = sign; }
+  else if (R.group.test(t) && !(R.give.test(t) && R.giveObj.test(t))) u.kind = 'group';
   else { u.kind = 'people'; if (!para && R.weak.test(t)) u.weak = true; }
+  if (R.give.test(t) && R.giveObj.test(t)) u.verb = 'hand'; else if (R.greet.test(t)) u.verb = 'greet';
+  if (u.kind === 'group' && R.checkAll.test(t)) u.check = true;
+  u.hint = PLACE_HINT.find(([, re]) => re.test(t))?.[0] || null;
   if (u.kind === 'device') u.dev = R.phone.test(t) ? 'phone' : R.tablet.test(t) ? 'tablet' : 'laptop';
   u.typing = R.type.test(t) && !printOut;
   return u;
@@ -301,24 +322,45 @@ if (verbatim) {
     }
     if (!r.text.length) continue;
     const m = /^([^:]{2,30}):\s+(.+)$/.exec(h);
-    const tag = m ? tagOf(m[1]) : (curTag || tagOf(h)), ctitle = m ? trunc(cap(m[2]), 28) : trunc(cap(h), 28);
+    const tag = m ? tagOf(m[1]) : (curTag || (!scenes.length ? T.intro : tagOf(h))), ctitle = m ? trunc(cap(m[2]), 28) : trunc(cap(h), 28);
     curTag = tag;
     const units = [];
-    for (const para of r.text) for (const sent of sentencesOf(para)) {
-      const lm = /^([^:]{3,}):\s*(.+?)[.!?]?$/.exec(sent);
-      const items = lm ? lm[2].split(/,\s*|\s+(?:og|and|und|och)\s+/i).map((x) => x.trim()).filter(Boolean) : [];
-      if (lm && items.length >= 3 && items.length <= 6 && items.every((x) => words(x).length <= 3)) {
-        const lead = lm[1].split(' '), tl = cap(lw(lead[lead.length - 1]) || ctitle);
-        units.push({ scene: { type: 'checklist', tag, title: trunc(tl, 40), items: items.map((x) => trunc(cap(x), 44)), sents: [sent], chipTitle: ctitle } });
-      } else { const u = unit(sent); u.sents = [sent]; units.push(u); }
+    for (const para of r.text) {
+      let prevEnd = '';
+      for (const sent of sentencesOf(para)) {
+        const cont = /[,;]$/.test(prevEnd) || JOINER.has(lw(sent.split(' ')[0] || '')); prevEnd = sent;
+        const lm = /^([^:]{3,}):\s*(.+?)[.!?]?$/.exec(sent);
+        const splitItems = (x) => x.split(/,\s*|\s+(?:og|and|und|och)\s+/i).map((y) => y.trim()).filter(Boolean);
+        let items = lm ? splitItems(lm[2]) : [], lead = lm ? lm[1] : '', ok = lm && items.length >= 3 && items.length <= 6 && items.every((x) => words(x).length <= 3);
+        if (!ok) {   // a short list inside a sentence ("Før første skift får du presentasjon og omvisning,"): 2-6 one/two-word items after a list verb
+          const ll = R.listLead.exec(sent);
+          if (ll) { const verbAt = ll.index + (/^[^\p{L}]/u.test(ll[0]) ? 1 : 0), rest = sent.slice(ll.index + ll[0].length).replace(/[.!?,;]+$/, '').trim(), its = splitItems(rest);
+            if (its.length >= 2 && its.length <= 6 && its.every((x) => words(x).length <= 2) && !/[–—]/.test(rest)) { items = its; lead = sent.slice(0, verbAt).trim(); ok = lead.length > 1; } }
+        }
+        if (ok) {
+          // title: the subject before a copula ("Målet ditt er enkelt" -> "Målet ditt"), else the words before the list verb, else the last noun of the lead
+          const lw_ = lead.split(' ').filter(Boolean), ci = lw_.findIndex((x, i) => i > 0 && COPULA.has(lw(x)));
+          let tl = ci > 0 ? lw_.slice(0, ci).join(' ') : (lm ? lw(lw_[lw_.length - 1]) : lw_.join(' '));
+          if (!tl) tl = ctitle;
+          units.push({ scene: { type: 'checklist', tag, title: trunc(cap(tl), 40), items: items.map((x) => trunc(cap(x), 44)), sents: [sent], chipTitle: ctitle } });
+        } else { const u = unit(sent); u.sents = [sent]; u.cont = cont; units.push(u); }
+      }
     }
+    // scenes from units: a fragment that continues the previous sentence ("..., og bak hvert måltid står et lag") stays in its scene; a short scene
+    // (< 1.6 x the pace minimum) takes the next unit of the same kind and place; neighbours with different places or signs never merge
     let cur = null; const push = () => { if (cur) { cur.chipTitle = ctitle; scenes.push(cur); cur = null; } };
+    const E = estPace(pace);
     for (const u of units) {
       if (u.scene) { push(); scenes.push(u.scene); continue; }
       const all = cur ? [...cur.beats.flatMap((b) => b.sents), ...u.sents] : [], mergeable = ['device', 'people', 'machine', 'group'].includes(u.kind);
-      if (cur && mergeable && cur.kind === u.kind && (u.kind !== 'device' || cur.dev === u.dev) && all.length <= 3 && sceneLen(all) <= 14) { cur.beats.push(u); continue; }
+      const curHint = cur && cur.beats.map((b) => b.hint).find(Boolean), curSign = cur && cur.beats.some((b) => b.sign);
+      const sameKind = cur && cur.kind === u.kind && (u.kind !== 'device' || cur.dev === u.dev);
+      const hintOk = !curHint || !u.hint || curHint === u.hint;
+      const contOk = cur && u.cont && cur.mergeable && !['device', 'pic', 'rule'].includes(u.kind) && all.length <= 4 && sceneLen(all) <= 16;
+      const shortOk = sameKind && hintOk && !u.sign && !curSign && sceneLen(cur.beats.flatMap((b) => b.sents)) < E.min * 1.6 && all.length <= 3 && sceneLen(all) <= 14;
+      if (cur && mergeable && (contOk || shortOk)) { cur.beats.push(u); continue; }
       push();
-      cur = { type: { device: 'device-screen', people: 'step-person', machine: 'machine', group: 'lineup', rule: 'sign-label', pic: 'picture-insert' }[u.kind], kind: u.kind, tag, sec: ctitle, dev: u.dev, beats: [u] };
+      cur = { type: { device: 'device-screen', people: 'step-person', machine: 'machine', group: 'lineup', rule: 'sign-label', pic: 'picture-insert' }[u.kind], kind: u.kind, mergeable, tag, sec: ctitle, dev: u.dev, beats: [u] };
       if (!mergeable) push();
     }
     push();
@@ -326,8 +368,11 @@ if (verbatim) {
 }
 
 // ---------------------------------------------------------------- variety: break runs of 3+ device screens, rotate places and casts
+// variety: never more than 2 scenes of one type in a row (a third device screen / machine / lineup / step-person is swapped for a neighbouring type)
+const SWAP = { 'device-screen': ['step-person', 'people'], machine: ['step-person', 'people'], lineup: ['step-person', 'people'], 'step-person': ['lineup', 'group'] };
 for (let i = 2; i < scenes.length; i++) {
-  if (scenes[i].type === 'device-screen' && scenes[i - 1].type === 'device-screen' && scenes[i - 2].type === 'device-screen') { scenes[i].type = 'step-person'; scenes[i].kind = 'people'; }
+  const t = scenes[i].type;
+  if (SWAP[t] && scenes[i - 1].type === t && scenes[i - 2].type === t && (verbatim || t === 'device-screen')) { [scenes[i].type, scenes[i].kind] = SWAP[t]; }
 }
 const POOL = [
   { c: ['ola=off@.3>', 'kari=off:long,seed=4@.78<'] },
@@ -340,12 +385,14 @@ const POOL = [
 const PLACES = {
   office: { props: ['desk@.55,w=400', 'lap=laptop@.55,on=desk'], main: 'lap' },
   corridor: { props: ['door@.86', 'plant@.12'], main: 'door' },
-  kitchen: { props: ['table@.52', 'cup@.52,on=table', 'coffee@.9'], main: 'table' },
+  kitchen: { props: ['table@.52', 'pl=plates@.52,on=table,n=4', 'bin@.9'], main: 'table' },   // neutral kitchen: no appliance a sentence did not mention
   warehouse: { props: ['pallet@.52', 'crate@.52,on=pallet'], main: 'crate' },
   outdoor: { props: ['bin@.88', 'plant@.14'], main: 'bin' },
   plain: { props: ['whiteboard@.86'], main: 'whiteboard' },
-  'changing-room': { props: ['box=bx@.5,text=BCC'], main: 'bx' },
+  'changing-room': { props: [], main: 'box' },
 };
+// verbatim scripts speak to one person ("du"): that leader is the same character in every scene, the helpers rotate
+if (verbatim) POOL.forEach((p) => { p.c[0] = p.c[0].replace(/^[^@]*/, 'sup=sup:glasses'); });
 const ROT = ['office', 'corridor', 'plain', 'kitchen'];
 let rot = 0, castK = 0, prevPlace = null, prevCast = -1;
 const placeFor = (text) => {
@@ -376,6 +423,11 @@ for (const sc of scenes) {
     const b = beats[0], never = R.never.test(b.text);
     T_('text', q(phrase(b.text, 26))); T_('icon', never ? 'stop' : 'check'); T_('color', never ? 'red' : 'green'); T_('style', 'sign');
   } else if (sc.type === 'device-screen') {
+    const app = verbatim && sc.dev === 'phone' && /^(.*?)(?:^|\s)(?:i|på|in|im|på)\s+(\p{Lu}[\p{L}\p{N}-]*)(?=[\s,.;:!?]|$)/u.exec(text) ? uiLabel(text) : '';
+    if (app) {   // a chat / app screen: the group named before "i <App>" as title, the app as subtitle, no invented messages (the engine pads with ghost bubbles)
+      const m = new RegExp('(\\p{L}[\\p{L}\\p{N}-]*)\\s+(?:i|på|in|im)\\s+' + app.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu').exec(text);
+      T_('device', 'phone'); T_('scale', '.95'); T_('screen', 'message'); T_('screen.title', q(trunc(cap(m ? m[1] : strip(sc.sec)), 30))); T_('screen.subtitle', q(app));
+    } else {
     T_('device', sc.dev || 'laptop'); if (sc.dev === 'phone') T_('scale', '.85'); T_('screen', 'rows'); T_('screen.title', q(trunc(cap(strip(sc.sec)), 30)));
     let k = 1;
     beats.forEach((b, i) => {
@@ -386,13 +438,30 @@ for (const sc of scenes) {
       if (nw > 6 || b.sents.length > 1) T_('do', `${k + b.sents.length - 1}.end-1:highlight:r${i + 1},dur=1.2`);
       k += b.sents.length;
     });
+    }
   } else if (sc.type === 'machine') {
     const ctx = text + ' ' + sc.sec + ' ' + title, printer = R.printer.test(ctx), coffee = R.coffee.test(text);
-    T_('appliance', printer ? 'printer' : coffee ? 'coffee' : 'machine'); T_('state', 'on'); T_('scale', '.75');
+    T_('appliance', printer ? 'printer' : coffee ? 'coffee' : 'machine'); T_('state', 'on'); T_('scale', verbatim ? '1.3' : '.75');
+    // "en time før skiftet starter": a wall clock that sweeps one hour and a timer bubble (numbers and clock times need no source match)
+    const dm = verbatim && /(?:^|[^\p{L}\d])(\d+|en|ett|one|to|two|tre|three|fire|four|fem|five|seks|six|ti|ten|tjue|tyve|twenty|femten|fifteen|tretti|thirty)\s+(time|timer|minutt|minutter|hour|hours|minute|minutes|stunde|stunden)(?!\p{L})/iu.exec(text);
+    if (dm) {
+      const NUM = { en: 1, ett: 1, one: 1, to: 2, two: 2, tre: 3, three: 3, fire: 4, four: 4, fem: 5, five: 5, seks: 6, six: 6, ti: 10, ten: 10, tjue: 20, tyve: 20, twenty: 20, femten: 15, fifteen: 15, tretti: 30, thirty: 30 };
+      const n = /^\d+$/.test(dm[1]) ? +dm[1] : NUM[dm[1].toLowerCase()], hour = /^(t|h|st)/i.test(dm[2]);
+      if (n && hour && n <= 6) { T_('clock', q(`${8 - n}:00>8:00`)); T_('timer', q(`${n} ${L2 === 'nb' || L2 === 'da' || L2 === 'sv' ? 't' : 'h'}`)); }
+      else if (n && !hour && n < 60) { T_('clock', q(`7:${String(60 - n).padStart(2, '0')}>8:00`)); T_('timer', q(`${n} min`)); }
+    }
+    let onLabel = null;   // "... oppvaskmaskinen er på": the machine shows the word "PÅ" on that word
+    if (verbatim) sentsOf(sc).forEach((x, si) => { const w = words(x); const j = w.findIndex((y, k) => k > 0 && /^(på|av|on|off|an|aus|ein)$/i.test(lw(y)) && /^(er|is|ist|är)$/i.test(lw(w[k - 1]))); if (j >= 0 && !onLabel) onLabel = { at: `${si + 1}#${j}`, text: lw(w[j]).toUpperCase() }; });
     o.place = PLACE_HINT.find(([, re]) => re.test(ctx))?.[0] || (printer ? 'office' : 'kitchen');   // dishwasher / coffee: kitchen set, printer: office
     T_('do', `1:state:${/skriv ut|print|start|brew|koch|kok|laga/i.test(text) ? 'running' : 'on'}`);
+    if (onLabel) T_('do', `${onLabel.at}:label:${onLabel.text}`);
   } else if (sc.type === 'lineup') {
     o.place = placeFor(text); prevPlace = o.place; T_('people', '4'); T_('leader.x', '.08'); T_('total', '4');
+    if (beats.some((b) => b.check) && beats.length === 1) {   // the sentence checks people: one tick per person spread over the words, then the count
+      const nw = words(beats[0].sents[0]).length; let last = 1;   // word anchors are 0-based
+      for (let i = 0; i < 4; i++) { const at = Math.min(nw - 1, Math.max(last + 1, Math.round(nw * (0.25 + 0.17 * i)) - 1)); last = at; T_('do', `1#${at}:tick:p${i + 1}`); }
+      T_('do', '1.end:count:4');
+    }
   } else { // step-person: own place and cast so neighbours differ
     const kinds = new Set(beats.map((b) => b.verb));
     const place = sc.kind === 'people' || !sc.kind ? placeFor(text || sc.sec) : 'office';
@@ -404,6 +473,8 @@ for (const sc of scenes) {
     cast.forEach((c) => T_('cast', c));
     const pl = PLACES[place];
     pl.props.forEach((p) => T_('prop', p));
+    const signs = beats.map((b) => b.sign).filter(Boolean);
+    if (signs.length) T_('prop', `sg=sign@.62,text=${q(signs[0])},y=250,size=${signs[0].length > 14 ? 52 : 60}`);
     if (kinds.has('pick') || needHand) T_('prop', 'box@.42');
     T_('do', `1:walk-to:${ids[0]}:.42,dur=1.2`);
     let k = 1;
@@ -412,6 +483,7 @@ for (const sc of scenes) {
       if (b.verb === 'point') T_('do', `${k}+0.5:point:${ids[0]}:${pl.main}`);
       else if (b.verb === 'work') T_('do', `${k}+0.5:work:${ids[0]}:${pl.main}`);
       else if (b.verb === 'pick') T_('do', `${k}+0.5:pick-up:${ids[0]}:box`);
+      else if (b.verb === 'greet') { T_('do', `${k}+0.3:wave:${ids[0]}`); if (ids.length > 1) T_('do', `${k}+1.2:talk:${ids[1]}`); }
       else if (b.verb === 'hand' && ids.length > 1) T_('do', `${k}+0.5:hand-over:${ids[0]}:${ids[1]}:box`);
       else T_('do', `${k}${j === 0 && k === 1 ? '+0.4' : ''}:talk:${who}`);
       k += b.sents.length;
