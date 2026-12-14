@@ -1,5 +1,13 @@
 {
   "_doc": "Word-start stems per language for autoplan.mjs (matched case-insensitively at a word start; a trailing $ means the word must end there). English is always added to the chosen language.",
+  "onscreen_generic": {
+    "_doc": "Generic app chrome / UI words allowed on screen even when not in the source document (verbatim-check.mjs 'NOT IN SOURCE'). English is always added.",
+    "nb": ["Intro", "Meldinger", "Melding", "Skriv en melding", "Søk", "Hjem", "Innstillinger", "Send", "Sender", "Avbryt", "Neste", "Tilbake", "OK", "Ferdig", "Du", "Deg", "Aktiv nå", "Online"],
+    "en": ["Intro", "Messages", "Message", "Type a message", "Search", "Home", "Settings", "Send", "Cancel", "Next", "Back", "OK", "Done", "You", "Online"],
+    "sv": ["Meddelanden", "Skriv ett meddelande", "Sök", "Hem", "Inställningar", "Skicka", "Avbryt", "Nästa", "Tillbaka", "Klar", "Du"],
+    "da": ["Beskeder", "Skriv en besked", "Søg", "Hjem", "Indstillinger", "Send", "Annuller", "Næste", "Tilbage", "Færdig", "Du"],
+    "de": ["Nachrichten", "Nachricht schreiben", "Suche", "Start", "Einstellungen", "Senden", "Abbrechen", "Weiter", "Zurück", "Fertig", "Du"]
+  },
   "ui_strong": {
     "nb": ["klikk", "logg inn", "logg på", "logg ut", "innlogging", "passord", "brukernavn", "innstilling", "meny", "startmeny", "skjerm", "app$", "appen", "mobil", "nettside", "nettleser", "intranett", "kalender", "e-post", "epost", "chat", "sms", "lenke", "fane", "ikon", "last ned", "lagre", "liste", "pc$", "pc-", "datamaskin", "bærbar", "skjema", "felt", "vindu", "installer", "nettverk", "wifi", "wi-fi", "tastatur", "enter$", "knapp"],
     "en": ["click", "log in", "login", "log on", "log out", "sign in", "sign out", "password", "username", "settings", "menu", "screen", "app$", "apps$", "application", "website", "browser", "intranet", "calendar", "email", "e-mail", "chat", "text message", "sms", "link", "tab$", "icon", "download", "upload", "save", "list", "pc$", "computer", "laptop", "screenshot", "form$", "field", "window", "install", "network", "wifi", "wi-fi", "keyboard", "enter$", "button", "tap", "swipe", "toggle"],

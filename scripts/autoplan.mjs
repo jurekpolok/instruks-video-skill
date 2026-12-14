@@ -357,6 +357,7 @@ const placeFor = (text) => {
 // ---------------------------------------------------------------- scene -> AST
 const q = (s) => fmtVal(String(s));
 const sentsOf = (sc) => sc.sents || sc.beats.flatMap((b) => b.sents);
+if (chapterHdr) chapterHdr.title = trunc(chapterHdr.title, 26);   // schema: chapter title <= 26 chars (the card is on-screen only, never spoken)
 const ast = { lang: null, chapter: verbatim ? chapterHdr : null, scenes: [] };
 const ctitle = (sc) => (sc.chipTitle || sc.title || sc.beats?.[0]?.title || sc.tag || '').slice(0, 30);
 for (const sc of scenes) {
@@ -417,6 +418,7 @@ for (const sc of scenes) {
     });
   }
   o.sents = sentsOf(sc).map((t) => ({ id: null, mark: !verbatim, text: t }));
+  if (verbatim) { const e = estPace(pace), need = e.min + 0.5 - (sentsOf(sc).reduce((a, t) => a + words(t).length, 0) / (e.wps * 1.3) + Math.max(0, sentsOf(sc).length - 1) * e.gap + 0.4 - (chapterHdr && !ast.scenes.length ? 2 : 0)); if (need > 0) o.pause = String(Math.ceil(need * 2) / 2); }   // verbatim keeps every word, so a very short sentence gets a silent hold instead of a rewrite
   ast.scenes.push(o);
 }
 fs.writeFileSync(planPath(P), serializePlan(ast));
@@ -427,6 +429,7 @@ const dur = (p) => { const e = estPace(p); const t = ast.scenes.reduce((a, s) =>
 let maxRun = 1, run = 1, runType = ast.scenes[0]?.type;
 for (let i = 1; i < ast.scenes.length; i++) { if (ast.scenes[i].type === ast.scenes[i - 1].type) { run++; if (run > maxRun) { maxRun = run; runType = ast.scenes[i].type; } } else run = 1; }
 const nTypes = new Set(ast.scenes.map((s) => s.type)).size;
+{ const pj = path.join(P, 'project.json'); try { const j = JSON.parse(fs.readFileSync(pj, 'utf8')); if (!!j.verbatim !== verbatim) { if (verbatim) j.verbatim = true; else delete j.verbatim; fs.writeFileSync(pj, JSON.stringify(j, null, 2) + '\n'); } } catch { /* no project.json */ } }   // check.mjs runs verbatim-check.mjs for verbatim projects
 const r = expandProject(P, { validate: true });
 console.log(`AUTOPLAN${verbatim ? ' VERBATIM' : ''} ${ast.scenes.length} scenes, ${nSent} sentences (${verbatim ? 'exact text, no ~: skip draft.mjs, run verbatim-check.mjs' : 'all ~'}), est ${dur('calm')} calm / ${dur('normal')} normal / ${dur('brisk')} brisk | variety ${nTypes} types, max run ${maxRun}${maxRun > 1 ? ' (' + runType + ')' : ''} | ${r.ok ? 'expand+validate ok' : 'expand: ' + r.line}`);
 if (!r.ok) r.lines.slice(0, 8).forEach((l) => console.log(l));
