@@ -28,6 +28,8 @@ Actions (args in order): walk-to:who:x | point:who:target | pick-up:who:target |
 Checklist/steps/summary items with no written events are timed to the spoken words: each item lights up and ticks/reveals on the first word that matches it, one by one.
 `--verbatim` plans (`autoplan.mjs <project> --verbatim`) keep the document's words untouched; check with `scripts/verbatim-check.mjs <project>`. A `chapter 1 | KICKER | Title` header is the chapter card; a `title-card` has its own centred layout, so use it only when there is no chapter card with the same title.
 
+**On-screen text must come from the document.** Every string you write in a chip, label, sign, bullet, `msg=`, `field=`, callout or `text=` must be a word-for-word extract of the source document (numbers and clock times excepted). Do not invent message texts or labels. If a phone screen needs more content than the document gives, write fewer `msg=` lines or none: the engine pads the screen with ghost rows, ghost bubbles and generic app chrome. `scripts/verbatim-check.mjs <project>` prints `NOT IN SOURCE: ...` for violations (`--strict` = exit 1).
+
 ## Example 1: people + props, one chip, sentences inline
 ```
 step-person [PÅ STEDET / Adgangskort] @office

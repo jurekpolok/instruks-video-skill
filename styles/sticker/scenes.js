@@ -243,9 +243,9 @@ function screenContent(Q, S, w, h, fs) {
   c.fillStyle = YEL; c.fillRect(0, 0, w, bar); c.fillStyle = INK; c.fillRect(0, bar - 3, w, 5);
   c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle';
   const title = sp.title || '', sub = sp.subtitle || '';
-  if (title) { let s = fs * 1.05; c.font = `400 ${s}px Lilita, Cap`; while (c.measureText(title).width > w - 56 && s > 16) { s -= 2; c.font = `400 ${s}px Lilita, Cap`; } c.fillText(title, 26, sub ? bar * .38 : bar / 2); }
+  if (title) { let s = Math.min(fs, 31) * 1.05; c.font = `400 ${s}px Lilita, Cap`; while (c.measureText(title).width > w - 56 && s > 16) { s -= 2; c.font = `400 ${s}px Lilita, Cap`; } c.fillText(title, 26, sub ? bar * .38 : bar / 2); }
   else { c.fillStyle = INK; rr(c, 26, bar / 2 - 8, w * .4, 16, 8); c.fill(); }
-  if (sub) { c.globalAlpha = .75; c.font = `700 ${fs * .72}px Cap`; c.fillText(sub, 26, bar * .72); c.globalAlpha = 1; }
+  if (sub) { c.globalAlpha = .75; c.font = `700 ${Math.min(fs, 31) * .72}px Cap`; c.fillText(sub, 26, bar * .72); c.globalAlpha = 1; }
   const btn = sp.button ? Math.round(h * .115) : 0, top = bar + 14, avail = h - top - btn - (btn ? 30 : 14);
   if (kind === 'message') {
     const msgs = sp.messages || []; let y = top; c.font = `700 ${fs}px Cap`;
@@ -293,7 +293,7 @@ function deviceScreen(Q) {
   if (dev === 'phone') {
     const sc = Math.min(p.scale ?? 1, 1) * .86, cx = p.x != null ? p.x * 1920 : 780;
     P({ x: cx, y: 520, in: B + .1, fy: 120, rot: -.02, sc, wob: 0, out, od: .3 }, () => {
-      card(460, 740, 54, PINK); const c = g(); c.save(); rr(c, -214, -346, 428, 692, 38); c.clip(); c.translate(-214, -346); screenContent(Q, S, 428, 692, 31); c.restore();
+      card(460, 740, 54, PINK); const c = g(); c.save(); rr(c, -214, -346, 428, 692, 38); c.clip(); c.translate(-214, -346); screenContent(Q, S, 428, 692, p.screen?.kind === 'message' ? 37 : 31); c.restore();
     });
     // the supervisor of the original (s11) stands right of the phone, with the phone-in-hand pose
     P({ x: 1460, y: 170, in: 99999, out }, () => { });

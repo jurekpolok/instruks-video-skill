@@ -13,7 +13,7 @@ description: Turn an instruction document (Markdown, Word .docx, text, or a Craf
 - Do not paste file contents into the chat. View ONE contact sheet, not many stills.
 
 ## 0. Setup (once)
-`$SK/scripts/setup.sh` prints `SETUP OK` or what is missing (node 20+, ffmpeg, Chrome, python3).
+`$SK/scripts/setup.sh` prints `SETUP OK` or what is missing (node 20+, ffmpeg, Chrome, python 3.10-3.13).
 
 ## 1. Ingest
 ```
@@ -33,6 +33,8 @@ node $SK/scripts/draft.mjs <project>         # one headless call (haiku/sonnet) 
 ```
 `draft.mjs` prints the model, tokens and `validate OK`. On `DRAFT FALLBACK: edit plan.txt yourself` rewrite the `~` sentences yourself: read `$SK/library/DSL.md`, edit `plan.txt` with scene.mjs (`say`, `set`), 8-16 words per sentence, spoken language, numbers spelled as read aloud, product and menu names exactly as in the doc, no invented facts (ask when the doc is unclear).
 **VERBATIM MODE.** When the document is a finished reading script, or the user says the text must be read as written: use `node $SK/scripts/autoplan.mjs <project> --verbatim` and do NOT run `draft.mjs` (no rewriting). Sentences are the document's words (cut only at . ! ? ; and at a dash/comma when > 16 words or > 100 chars, numbers like "fire tusen" never split); nothing is invented (no intro, overview, summary, outro); the document title becomes the chapter card, clip headings become chips, headings marked "(leses ikke)" / "(kapittelkort ...)" are chips, never spoken. After every expand run `node $SK/scripts/verbatim-check.mjs <project>`: it must print `VERBATIM OK`; otherwise it prints the first differing words (fix with `scene.mjs say`, never reword). The autoplan is only a first draft: improve scene types with patches (device-screen with `msg=them=Name@09:12:"..."`, `machine clock="7:00>8:00" timer="1 t"`, `@kitchen`/`@changing-room`), keep every word.
+
+**ON-SCREEN TEXT COMES FROM THE DOCUMENT (all modes).** Every on-screen string (chips, labels, signs, checklist items, phone/message texts and bubbles, callouts, captions) must be taken from, or be a short extract of, the source document. Never invent sentences, names, times or labels. If a device-screen needs more content than the document provides, use neutral placeholder rows (ghost rows, generic app chrome such as "Meldinger"/"Skriv en melding") instead of invented text, or drop the `msg=` lines. `node $SK/scripts/verbatim-check.mjs <project>` lists violations as `NOT IN SOURCE: <scene> ...` (exit 0, `--strict` exits 1); `check.mjs` runs it automatically for verbatim projects. Fix by quoting the document, then re-run.
 
 ## 4. Review the plan once, fix with patches
 Read `plan.txt` ONCE (it is the only text you read). Fix only what is wrong:
@@ -64,7 +66,7 @@ $SK/scripts/finish.sh <project> v1                   # mix + mux, prints levels 
 Read `out/sheet.jpg` once (overlaps, clipped labels, wrong image, empty frames). Fix with patches, `check.mjs`, re-sheet. `finish.sh` writes `out/<name>.mp4` (voice only).
 
 ## 7. Review and revisions
-`node $SK/scripts/review.mjs <project>` opens the editing-table page; the user adds timed notes and says "done". Then:
+`node $SK/scripts/review.mjs <project>` (run it in the background) opens the editing-table page; the user adds timed notes and says "done"; then stop that server process. Then:
 ```
 node $SK/scripts/notes.mjs <project>      # open notes only: id [m:ss.cc] text | pin | drawing
 node $SK/scripts/status.mjs <project>     # plan/pace/voice/render/finish: done|stale|todo + exact next command (re-expands plan.txt itself)

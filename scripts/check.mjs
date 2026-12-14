@@ -8,6 +8,7 @@
 //   calm 2.5, brisk 3.5). Works for every style (pass --style or it uses project.json). Exit code 1 on problems. ~1-3 s per scene.
 // Each line ends with "-> fix:" naming the param to change. Same problem repeated over several samples is reported once.
 import fs from 'node:fs'; import path from 'node:path';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { openEngine } from './engine-host.mjs';
 import { onScreenWords } from '../library/onscreen.mjs';
 
@@ -33,6 +34,11 @@ function motionHint(sc) {
 }
 
 const problems = [], seen = new Set();
+if (proj.verbatim === true) {   // verbatim project: spoken text must equal the document and on-screen text must come from it (NOT IN SOURCE = warnings only, exit 0)
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./verbatim-check.mjs', import.meta.url)), project], { encoding: 'utf8' });
+  process.stdout.write(r.stdout || ''); if (r.stderr) process.stderr.write(r.stderr);
+  if (r.status === 1 || r.status === 2) problems.push(`verbatim ${(r.stdout || '').includes('VERBATIM DIFF') ? 'DIFF between plan and document' : 'check failed'}  -> fix: scene.mjs say, never reword`);
+}
 const P = (sc, t, key, msg, fix) => { const k = sc + '|' + key; if (seen.has(k)) return; seen.add(k); problems.push(`${sc} ${t == null ? '' : 't=' + t.toFixed(1) + ' '}${msg}  -> fix: ${fix}`); };
 const moveHint = (sc, k) => {
   const ty = sceneById[sc]?.type;
@@ -74,7 +80,9 @@ try {
     if (len < MINSCENE - 0.01) P(sc.id, null, 'short', `scene lasts only ${len.toFixed(1)} s (pace minimum ${MINSCENE} s)`, 'merge with a neighbour scene or add a sentence / "pauseAfter"');
     const words = onScreenWords(sceneById[sc.id]);
     if (words >= 6 && words / RATE > len + 0.05) P(sc.id, null, 'words', `${words} on-screen words need ${(words / RATE).toFixed(1)} s at ${RATE} words/s, scene lasts ${len.toFixed(1)} s`, `shorten the on-screen text, split the scene, or set "pauseAfter": ${Math.ceil((holdOf[sc.id] || 0) + words / RATE - len + 0.3)} on ${sc.id} (pauseAfter replaces the current hold of ${(holdOf[sc.id] || 0).toFixed(1)} s)`);
-    const lo = start + 0.5, hi = end - 0.15, keys = new Set(), add = t => { if (t >= lo - 1e-6 && t <= hi) keys.add(+t.toFixed(2)); };
+    // sticker pieces enter with a 1.9x 'slap' (8 frames): measure the settled frame, never the overshoot
+    const SLAP = (style || proj.style) === 'sticker' ? 0.3 : 0, lo = start + 0.5 + SLAP, hi = end - 0.15, keys = new Set();
+    const add = t => { for (const e of sc.events) if (t >= e.T && t < e.T + SLAP) t = e.T + SLAP; if (t >= lo - 1e-6 && t <= hi) keys.add(+t.toFixed(2)); };
     add(lo); add((start + end) / 2); add(end - 0.4); add(end - 0.2);
     for (const e of sc.events) { add(e.T + 0.6); if (e.dur > 0.8) add(e.T + e.dur + 0.1); }
     const grid = []; for (let t = lo; t <= hi + 1e-6; t += GRID) grid.push(+t.toFixed(2));

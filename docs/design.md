@@ -1,6 +1,6 @@
 # BCC instruction-video skill: design (draft, awaiting approval)
 
-Status: approved direction 2026-12-11. Repo: github.com/jurekpolok/instruks-video-skill (private). Do not push without the user's yes.
+Status: approved direction 2026-12-11. Repo: github.com/jurekpolok/instruks-video-skill (private).
 
 ## Intent
 Internal BCC teams give the skill a document (MD file or Craft Docs page export, plus images). The skill turns it into a script and

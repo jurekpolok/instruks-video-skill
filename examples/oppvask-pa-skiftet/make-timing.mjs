@@ -1,6 +1,8 @@
 // Derives script.json + timing.json from the al-oppvask word timings (source window 92.0-156.0 s -> 0-64 s).
 import fs from 'node:fs';
-const SRC = process.argv[2] || '/Users/jurek/video-creations/ferdig-videos/al-oppvask/audio/vo.words.json', OFF = 92.0, DUR = 64;
+// usage: node make-timing.mjs <path to the original vo.words.json>   (only needed to regenerate the example; the committed timing.json is ready to use)
+const SRC = process.argv[2] || process.env.VO_WORDS, OFF = 92.0, DUR = 64;
+if (!SRC) { console.error('usage: node make-timing.mjs <vo.words.json>'); process.exit(1); }
 const S = [
   ['s1', 'sc1', 'Start med å sjekke rømningsveiene.'], ['s2', 'sc1', 'Hent hansker og forklær,'], ['s3', 'sc1', 'og gi alle en tydelig oppgave.'],
   ['s4', 'sc2', 'Under vasken holdes ren og skitten sone alltid adskilt.'], ['s5', 'sc2', 'Bestikk og det som kommer i kontakt med munnen, vaskes først.'], ['s6', 'sc2', 'Alt tørkes og settes tilbake på fast plass.'],

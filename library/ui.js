@@ -94,9 +94,11 @@ function screenMessage(S, sp, w, h, t, layout) {
   fillRR('#ffffff', 0, h - inH - 10, w, inH + 10, 0); fillRR('rgba(15,42,31,0.08)', 0, h - inH - 10, w, 3, 0);
   fillRR('#eef4f1', 22, h - inH + 4, w - 120, 58, 29); txt(T_INPUT[String(S.lang || 'en').slice(0, 2)] || T_INPUT.en, 48, h - inH + 33, 24, '#93a59c', 600, 'left', 'middle'); circ(C.green, w - 52, h - inH + 33, 31); poly('#ffffff', [[w - 64, h - inH + 20], [w - 36, h - inH + 33], [w - 64, h - inH + 46], [w - 60, h - inH + 33]]);
   // measure: bubbles get the width and font size that fill the thread; older context bubbles (grey) stand above when the thread is short
-  const maxBW = w * .86, sizeFor = (m) => { const L = String(m.text || '').length; return L <= 24 ? 48 : L <= 50 ? 42 : L <= 90 ? 36 : 32; };
-  const meas = ms.map((m) => { let sz = sizeFor(m), lines = wrap(m.text, maxBW - 56, sz); while (sz > 20 && lines.some(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width > maxBW - 56; })) { sz -= 2; lines = wrap(m.text, maxBW - 56, sz); }   // long words shrink the font instead of overflowing
-    const bw = Math.min(maxBW, Math.max(...lines.map(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width; }), 150) + 56), bh = 36 + 30 + lines.length * (sz * 1.22) + 14; return { m, sz, lines, bw, bh }; });
+  const maxBW = w * .86, room0 = bot - hdrH - 20; let big = 6;   // text 6 px larger when the thread still fits, else the smaller sizes (readable at 1080p, never overflowing)
+  const sizeFor = (m) => { const L = String(m.text || '').length; return (L <= 24 ? 48 : L <= 50 ? 42 : L <= 90 ? 36 : 32) + big; };
+  const measure = () => ms.map((m) => { let sz = sizeFor(m), lines = wrap(m.text, maxBW - 56, sz); while (sz > 20 && lines.some(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width > maxBW - 56; })) { sz -= 2; lines = wrap(m.text, maxBW - 56, sz); }   // long words shrink the font instead of overflowing
+    const bw = Math.min(maxBW, Math.max(...lines.map(l => { ctx.font = `700 ${sz}px Cap`; return ctx.measureText(l).width; }), 150) + 56), bh = 36 + 30 + big * .6 + lines.length * (sz * 1.22) + 14; return { m, sz, lines, bw, bh }; });
+  let meas = measure(); if (meas.reduce((a, q) => a + q.bh + 16, 0) > room0 * .9) { big = 0; meas = measure(); }
   const ghosts = []; let need = meas.reduce((a, q) => a + q.bh + 16, 0); const room = bot - hdrH - 20;
   for (let g = 0; g < 3 && need + 90 * (ghosts.length + 1) < room * .8; g++) ghosts.push(g);
   const total = need + ghosts.length * 106, scale = total > room ? room / total : 1;
@@ -107,7 +109,7 @@ function screenMessage(S, sp, w, h, t, layout) {
     if (k > 0.01) { ctx.save(); ctx.globalAlpha = clamp(k); ctx.translate(0, (1 - k) * 24);
       fillRR('rgba(15,42,31,0.08)', bx + 3, y + 5, bw, bh, 24); fillRR(me ? '#d2f1e2' : '#ffffff', bx, y, bw, bh, 24);
       txt(name, bx + 26, y + 26, 21, me ? C.dgreen : C.blue, 800, 'left', 'middle');
-      lines.forEach((l, j) => txt(l, bx + 26, y + 36 + 26 + j * sz * 1.22, sz, C.ink, 700, 'left', 'middle'));
+      lines.forEach((l, j) => txt(l, bx + 26, y + 36 + 26 + big * .6 + j * sz * 1.22, sz, C.ink, 700, 'left', 'middle'));
       txt(time, bx + bw - 22, y + bh - 20, 19, '#8a9b93', 700, 'right', 'middle');
       const sk = S.events.find(e => e.do === 'press' || e.do === 'tick'); if (me && sk && t > sk.T) check(bx - 6, y + bh - 6, 20 * outBack(seg(t, sk.T, sk.T + .4), 1.6)); ctx.restore(); }
     y += bh + 16; });
