@@ -63,7 +63,7 @@ Change later with `scripts/set.mjs <project> style=blueprint` and render again.
 `calm` (long pauses, much screen text), `normal`, `brisk`. Dense screens get an automatic reading hold; `scripts/pace.mjs <project>` prints the holds and the estimated length. A single scene can be changed with `scene.mjs <project> set sc2.pauseAfter 3`.
 
 ### Languages
-Narration languages: nb (also no, nn), en (en-us), en-gb, and optionally de, nl, fr, es, it, pt (Brazil), pl, sv, da, fi. One medium Piper voice each, list in `scripts/voices.json`. Install the extra voices with `setup.sh --langs ...`; setup prints `VOICES installed` and `LANGUAGES available`.
+Narration languages: nb (also no, nn), en (en-us), en-gb, and optionally de, nl, fr, es, it, pt (Brazil), pl, sv, da, fi. One Piper voice each (medium; en-gb is a high-quality voice), list in `scripts/voices.json`. Install the extra voices with `setup.sh --langs ...`; setup prints `VOICES installed` and `LANGUAGES available`.
 
 Translate a finished video into other languages (Claude asks for this at the end of every run):
 ```
@@ -133,8 +133,8 @@ Voices (Piper, downloaded by `setup.sh` from huggingface.co/rhasspy/piper-voices
 | voice | language | dataset licence |
 |---|---|---|
 | `no_NO-talesyntese-medium` | nb, nn | CC0 |
-| `en_US-lessac-medium` | en, en-us | Lessac Blizzard 2013 data, **research licence only** (excludes commercial use of the data); the model card gives no other licence, so check before commercial use |
-| `en_GB-alan-medium` | en-gb | **All rights reserved (Mycroft AI); NOT licensed for commercial use** |
+| `en_US-kristin-medium` | en, en-us | public domain (LibriVox recordings; model card: "License: public domain") |
+| `en_GB-cori-high` | en-gb | public domain (LibriVox recordings; model card: "License: public domain") |
 | `de_DE-thorsten-medium` | de | CC0 |
 | `nl_NL-pim-medium` | nl | CC0 |
 | `fr_FR-siwis-medium` | fr | CC-BY 4.0 (attribution required: SIWIS database, University of Edinburgh) |
@@ -146,7 +146,7 @@ Voices (Piper, downloaded by `setup.sh` from huggingface.co/rhasspy/piper-voices
 | `da_DK-talesyntese-medium` | da | CC0 |
 | `fi_FI-harri-medium` | fi | CC0 |
 
-Piper itself (`piper-tts`) is MIT licensed; the voices are downloaded, never bundled in this repository. Do not use `en_GB-alan-medium` or `en_US-lessac-medium` for commercial material until you have checked the licence.
+Piper itself (`piper-tts`) is MIT licensed; the voices are downloaded, never bundled in this repository. Other English Piper voices (for example `en_GB-alan-medium`, `en_US-lessac-medium`, `en_US-ryan-medium`, `en_US-hfc_*`) carry non-commercial, research-only or unclear licences and are deliberately not used; check the `MODEL_CARD` of any voice you add yourself with `voice.voice` in `project.json`.
 
 Fonts and code:
 - Montserrat via `@fontsource/montserrat`: SIL Open Font License 1.1

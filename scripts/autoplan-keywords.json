@@ -44,11 +44,20 @@
     "de": ["tablet"]
   },
   "machine": {
-    "nb": ["maskin", "apparat", "skriver", "printer", "kopimaskin", "ovn", "komfyr", "kaffe", "vaskemaskin", "tørketrommel", "mikrobølge", "lader", "scanner", "projektor"],
-    "en": ["machine", "appliance", "printer", "copier", "oven", "stove", "dishwasher", "coffee", "microwave", "charger", "scanner", "projector", "kettle"],
-    "sv": ["maskin", "apparat", "skrivare", "printer", "kopiator", "ugn", "spis", "diskmaskin", "kaffe", "mikro", "laddare", "projektor"],
-    "da": ["maskine", "apparat", "printer", "kopimaskine", "ovn", "komfur", "opvaskemaskine", "kaffe", "mikrobølge", "oplader", "projektor"],
-    "de": ["maschine", "gerät", "drucker", "kopierer", "ofen", "herd", "spülmaschine", "kaffee", "mikrowelle", "ladegerät", "beamer"]
+    "_doc": "Kitchen and household appliance nouns only: these (and the compounds below) make a drawn 'machine' scene. Office and IT devices are listed in office_device and never make one.",
+    "nb": ["maskin", "apparat", "ovn", "komfyr", "kaffe", "vaskemaskin", "tørketrommel", "mikrobølge"],
+    "en": ["machine", "appliance", "oven", "stove", "dishwasher", "coffee", "microwave", "kettle"],
+    "sv": ["maskin", "apparat", "ugn", "spis", "diskmaskin", "kaffe", "mikro"],
+    "da": ["maskine", "apparat", "ovn", "komfur", "opvaskemaskine", "kaffe", "mikrobølge"],
+    "de": ["maschine", "gerät", "ofen", "herd", "spülmaschine", "kaffee", "mikrowelle"]
+  },
+  "office_device": {
+    "_doc": "Office and IT devices (printer, router, laptop ...): a sentence naming one is NEVER a machine scene (even with 'maskin' or 'kopimaskin' in it); it becomes a device-screen, picture-insert or step-person scene with a laptop/desk prop.",
+    "nb": ["skriver", "printer", "kopimaskin", "kopi$", "scanner", "skanner", "ruter", "router", "pc$", "datamaskin", "laptop", "bærbar", "lader", "projektor", "nettverk", "wifi", "wi-fi"],
+    "en": ["printer", "copier", "scanner", "router", "laptop", "computer", "charger", "projector", "network", "wifi", "wi-fi", "monitor"],
+    "sv": ["skrivare", "printer", "kopiator", "scanner", "router", "dator", "laptop", "laddare", "projektor", "nätverk", "wifi"],
+    "da": ["printer", "kopimaskine", "scanner", "router", "computer", "laptop", "oplader", "projektor", "netværk", "wifi"],
+    "de": ["drucker", "kopierer", "scanner", "router", "laptop", "computer", "ladegerät", "beamer", "netzwerk", "wlan"]
   },
   "machine_compound": {
     "_doc": "Matched INSIDE a word (oppvaskmaskinen, kaffemaskin): an appliance compound makes a machine scene; the bare topic word (oppvask) does not.",

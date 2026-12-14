@@ -45,7 +45,7 @@ const rx = (...lists) => {
   return f.length ? new RegExp('(?:^|[^\\p{L}])(?:' + f.join('|') + ')', 'iu') : /(?!)/;
 };
 const kw = (k) => [...(KW[k]?.[L2] || []), ...(L2 === 'en' ? [] : KW[k]?.en || [])];
-const R = { strong: rx(kw('ui_strong')), weak: rx(kw('ui_weak')), type: rx(kw('type_verbs')), phone: rx(kw('phone')), tablet: rx(kw('tablet')), machine: rx(kw('machine')), never: rx(kw('never')), always: rx(kw('always')), group: rx(kw('group')), needs: rx(kw('needs')), printer: rx(KW.printer), coffee: rx(KW.coffee),
+const R = { strong: rx(kw('ui_strong')), weak: rx(kw('ui_weak')), type: rx(kw('type_verbs')), phone: rx(kw('phone')), tablet: rx(kw('tablet')), machine: rx(kw('machine')), officeDev: rx(kw('office_device')), never: rx(kw('never')), always: rx(kw('always')), group: rx(kw('group')), needs: rx(kw('needs')), printer: rx(KW.printer), coffee: rx(KW.coffee),
   give: rx(kw('give')), giveObj: rx(kw('give_object')), greet: rx(kw('greet')), checkAll: rx(kw('check_all')), listLead: rx(kw('list_lead')) };
 // appliance compounds are matched INSIDE a word (oppvaskmaskinen), unlike the word-start tables above
 R.machineC = (() => { const f = kw('machine_compound').filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); return f.length ? new RegExp('(?:' + f.join('|') + ')', 'iu') : /(?!)/; })();
@@ -192,7 +192,7 @@ function unit(text, img, para) {
   const u = { text: t, sents, title, label, verb: verbOf(t), img };
   const printOut = /skriv ut|print\b|ausdruck|drucke|skriv ud|skriv ut/i.test(t);
   const uiVerb = VERBS.point.test(t) || VERBS.work.test(t);
-  const strong = !para && (R.strong.test(t) || R.phone.test(t) || (!!label && uiVerb)), machine = R.machine.test(t) || R.machineC.test(t);
+  const strong = !para && (R.strong.test(t) || R.phone.test(t) || (!!label && uiVerb)), machine = (R.machine.test(t) || R.machineC.test(t)) && !R.officeDev.test(t);   // only kitchen/household appliance nouns; printer, router, laptop ... are never a machine scene
   const sign = signLabel(t);   // a proper name in the sentence (a place, a desk): a sign in the scene, not a screen
   if (img) u.kind = 'pic';
   else if (R.never.test(t) || R.always.test(t)) u.kind = 'rule';
@@ -403,6 +403,7 @@ const ROT = ['office', 'corridor', 'plain', 'kitchen'];
 let rot = 0, castK = 0, prevPlace = null, prevCast = -1;
 const placeFor = (text) => {
   const h = PLACE_HINT.find(([, re]) => re.test(text)); if (h) return h[0];
+  if (R.officeDev.test(text)) return 'office';   // printer / router / laptop sentences: the office set with desk and laptop
   let p = ROT[rot++ % ROT.length]; if (p === prevPlace) p = ROT[rot++ % ROT.length];
   return p;
 };

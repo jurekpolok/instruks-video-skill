@@ -52,8 +52,8 @@ get_voice(){ # name e.g. no_NO-talesyntese-medium
     && ok "voice $n downloaded" || { rm -f voices/$n.*.part voices/$n.onnx.part; bad "voice $n download failed"; }
 }
 get_voice no_NO-talesyntese-medium
-get_voice en_US-lessac-medium
-get_voice en_GB-alan-medium
+get_voice en_US-kristin-medium
+get_voice en_GB-cori-high
 vname_of(){ node -e 'const d=require(process.argv[1]).langs;const v=d[process.argv[2]];if(!v){process.exit(1)};console.log((v.alias?d[v.alias]:v).voice)' "$ROOT/scripts/voices.json" "$1"; }
 for l in $(echo "$EXTRA" | tr ',' ' '); do
   case " $ALL " in *" $l "*) n=$(vname_of "$l") && get_voice "$n";; *) echo "skip unknown language $l (known: ${ALL})";; esac

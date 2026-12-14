@@ -1,7 +1,7 @@
 # Contract between the pipeline scripts and the scene engine
 
 Repo root = the skill folder (users clone it to `~/.claude/skills/instruks-video`). Node 20+, ffmpeg and Chrome are required; Python 3 for Piper.
-Look and tokens: Montserrat 600/700/800 via `@fontsource/montserrat`; green `#1f8a5b`, green2 `#2fb37a`, ink `#0f2a1f`, hi-vis `#e8f03a`, shirt `#2b4c9b`, caption pill = dark translucent with white bold text, scene chip top-left (green TAG over white title pill), green chapter card (kicker, big title, white underline). Reference implementation of all of it: `/Users/jurek/video-creations/style-previews-2/shared/{spec.js,overlay.js}` and the approved style folders in `/Users/jurek/video-creations/style-previews-2/styles/` (flat-vector, sticker-explainer-v2, blueprint, tech-line-v2, paper-cutout-v3; clean-3d-new is NOT in v1) and the 10 s versions in `style-previews-3/styles/`.
+Look and tokens: Montserrat 600/700/800 via `@fontsource/montserrat`; green `#1f8a5b`, green2 `#2fb37a`, ink `#0f2a1f`, hi-vis `#e8f03a`, shirt `#2b4c9b`, caption pill = dark translucent with white bold text, scene chip top-left (green TAG over white title pill), green chapter card (kicker, big title, white underline).
 
 ## A project folder (one per video, created by `scripts/new-project.sh <name>`, lives outside the skill folder)
 ```

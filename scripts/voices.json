@@ -20,7 +20,7 @@
    "address": "informal 'du'"
   },
   "en": {
-   "voice": "en_US-lessac-medium",
+   "voice": "en_US-kristin-medium",
    "name": "English (US)",
    "address": "plain 'you'",
    "test": "Open the door and press the green button."
@@ -29,7 +29,7 @@
    "alias": "en"
   },
   "en-gb": {
-   "voice": "en_GB-alan-medium",
+   "voice": "en_GB-cori-high",
    "name": "British English",
    "address": "plain 'you'",
    "test": "Open the door and press the green button."
