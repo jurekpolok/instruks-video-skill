@@ -1,9 +1,17 @@
-# sticker (sticker explainer, matches style-previews-2/sticker-explainer-v2)
-- theme.js compose: flat BCC backdrop (green, navy, cream per scene group, dot pattern), peel wipe between groups (0.45 s, theme.noWipe), group = consecutive scenes without a wipe (read from scenes.json via ?project=).
-- Per object die-cut: library/actors.js draws every person/prop inside THEME_HOOKS.object(meta, fn); the hook renders it alone (tmp canvas, camera transform kept), cuts faint pixels, scales 87 % about (960,870), adds its OWN 14 px white border + soft shadow, stacks it on objCv in draw order (depth). Touching people/tables no longer merge; held items join their holder. Everything else on fg (UI cards, ticks, counters) still gets one union border via theme.json fg ops.
-- Labels: THEME_HOOKS.labels = true, library hands label events / device labels / picture callouts over as screen-space records (THEME_FRAME.labels); compose draws bold WORD STICKERS (uppercase, thick white border, +-2.5 deg tilt from a text hash, colour from a 4-colour sticker palette, pop-in from the event k, tail for bubbles, leader + dot for device/picture callouts, clamped inside the frame).
-- sign-label / sign props: THEME_HOOKS.signBoard draws one big word sticker (22 px border, tilt) instead of the flat sign.
-- 5+ people scenes (crowd read from scenes.json) are scaled a further 8 % (GS*0.92). Ceiling banners (hang) are cut under the chip zone (y 185) and taped.
-- Debug: THEME_LAYERS = [tmp] so scripts/check.mjs sees objects drawn on the per-object canvas (frozen / overlap checks keep working). Label text is not in the check's text boxes (drawn in compose).
-- Params (top of theme.js): BG colours, GS (0.87), PEEL (0.45), CHIPY (185), BORDER (14), STICK palette. ~0.06 s/frame.
-- Known gaps: people who walk into each other (sc8 of the oppvask example, 35 % overlap, same in every style) still overlap, now as separate stickers; no ground shadow ellipse under people; no extra bounce on objects beyond the engine's entrances; label stickers can cover small props near them (no collision avoidance).
+# sticker style
+
+Source of truth: the approved video style-previews-3/out/sticker-explainer-v2.mp4 (single file
+style-previews-3/styles/sticker-explainer-v2/index.html) and the 64 s kitchen version in style-previews-2.
+
+- `original.js`  lines 8-416 of that index.html, copied verbatim (die-cut sticker routine, place()/P() pop-in, word(), card(),
+                 people sprites A/B/C/D/S with IK arms, props, BGS/buildBg/drawBg backdrops with the 0.45 s peel wipe).
+                 Only the page glue is replaced by a header (ctx setter, exports). Do not re-draw anything here.
+- `scenes.js`    adaptation: decides WHAT goes where for each scene type, using only original.js primitives and the original shot layouts
+                 (hero prop + max 2 people + one word sticker, lineup = leader + max 3, phone card 460x740, big checklist rows,
+                 chapter card from previews-2). Types the original never had (checklist, summary, steps-overview, picture-insert,
+                 device-screen tablet/laptop) are built from the same card()/word()/outline/shadow vocabulary. Idle breathing (+-2 %) keeps held shots alive.
+- `theme.js`     binds it to the engine: `THEME_HOOKS.takeover` makes the engine skip the library scene draw, compose() draws the
+                 backdrop on `out` and the scene on its own canvas (registered in THEME_LAYERS so check.mjs still sees shapes/text).
+                 The caption pill and scene chip stay the engine's HTML overlays (they already match the original CSS).
+- `engine/main.js` has three inert lines for this (ENGINE_PREPARED, takeover guard, chapter in compose info); other styles are unaffected.
+- No skill decor (kitchen / changing room) for sticker; backdrops cycle green, cream, green, navy, cream, deep green, ... per wipe group.

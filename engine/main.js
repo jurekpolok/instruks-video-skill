@@ -20,6 +20,7 @@ window.ready = (async () => {
   const images = {}; await Promise.all([...names].map(n => new Promise(res => { const im = new Image(); im.onload = () => { images[n] = im; res(); }; im.onerror = () => res(); im.src = `${base}/${n}`; })));
   const lang = project.lang || 'nb';
   const prepared = tl.scenes.map(sc => { const T = SCENE_TYPES[sc.scene.type]; if (!T) throw new Error('unknown scene type ' + sc.scene.type); const env = { sc, lang, images, project }; return { sc, T, S: T.prepare(sc.scene.params || {}, env) }; });
+  globalThis.ENGINE_PREPARED = prepared;   // scenes with their resolved params/events, for themes that draw whole scenes themselves (sticker)
   const chunks = script ? captionChunks(script, timing) : [];
   // chip spans: consecutive scenes with the same chip merge
   const chips = []; prepared.forEach(({ sc }) => { const c = sc.scene.chip; if (!c) return; const last = chips[chips.length - 1]; if (last && last.tag === c.tag && last.title === c.title && Math.abs(last.end - sc.t0) < 0.01) last.end = sc.t1; else chips.push({ tag: c.tag, title: c.title, start: sc.chipStart, end: sc.t1 }); });
@@ -50,9 +51,9 @@ window.ready = (async () => {
     const p = sceneAt(t), prog = G.clamp((t - p.sc.t0) / Math.max(1, p.sc.t1 - p.sc.t0));
     const cam = p.T.camera?.(p.S, t) || { z: 1, fx: 960, fy: 560 }, z = cam.z * (1 + 0.035 * G.io(prog));   // idle drift keeps held scenes alive
     for (const c of [G.ctxBg, G.ctxFg]) { c.save(); c.translate(cam.fx, cam.fy); c.scale(z, z); c.translate(-cam.fx, -cam.fy); }
-    G.setCtx(G.ctxFg); p.T.draw(p.S, t);
+    G.setCtx(G.ctxFg); if (!globalThis.THEME_HOOKS?.takeover) p.T.draw(p.S, t);   // takeover: the theme's compose draws the scene itself
     for (const c of [G.ctxBg, G.ctxFg]) c.restore();
-    compose(out, G.cvBg, G.cvFg, theme, t, { scenes: prepared.map((q, i) => ({ t0: q.sc.t0, t1: q.sc.t1, tr: sceneTr(i) })), chapterEnd: tl.chapterEnd, hasChapter: !!ch, idx: prepared.indexOf(p) });
+    compose(out, G.cvBg, G.cvFg, theme, t, { scenes: prepared.map((q, i) => ({ t0: q.sc.t0, t1: q.sc.t1, tr: sceneTr(i) })), chapterEnd: tl.chapterEnd, hasChapter: !!ch, chapter: ch, idx: prepared.indexOf(p) });
     prepared.forEach((q, i) => { const pc = prepared[i - 1]?.sc.scene.chip, cc = q.sc.scene.chip, same = cc && pc && cc.title === pc.title && cc.tag === pc.tag, tr = q.sc.scene.transition || (same ? 'cut' : 'wipe'); if (i > 0 && tr === 'wipe' && !theme.noWipe) wipe(t, q.sc.t0); });
     chapterCard(t);
     G.setCtx(G.ctxFg);
