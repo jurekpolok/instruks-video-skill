@@ -5,12 +5,15 @@
 // pixels, scales it like the rest, gives it its OWN white border + shadow and stacks it on objCv (draw order = depth), so touching people / tables
 // keep separate borders. Labels are not drawn by the library: THEME_HOOKS.labels = true hands them over as records and compose() draws bold word stickers.
 import * as G from '/engine/gfx.js';
-const BG = [['#1f8a5b', 'rgba(255,255,255,.07)'], ['#17284f', 'rgba(255,255,255,.06)'], ['#f3ead3', 'rgba(120,90,30,.07)']];
-const CHIPY = 185, GS = 0.87, PX = 960, PY = 870, PEEL = 0.45;
+import { drawPerson } from './people.js';
+// calm backdrops as in the approved preview: cream and navy mostly, BCC green now and then (one per scene group)
+const BG = [['#f3ead3', 'rgba(120,90,30,.07)'], ['#17284f', 'rgba(255,255,255,.06)'], ['#f3ead3', 'rgba(120,90,30,.07)'], ['#1f8a5b', 'rgba(255,255,255,.07)']];
+const CHIPY = 185, GS = 1.0, PX = 960, PY = 870, PEEL = 0.45;
 const q = new URLSearchParams(location.search), base = (q.get('project') || '/project').replace(/\/$/, '');
-let groups = null, crowd = null; // per scene index -> group number (consecutive scenes with the same chip and no wipe share a backdrop)
+let groups = null, crowd = null, places = null; // per scene index -> group number (consecutive scenes with the same chip and no wipe share a backdrop)
 try {
   const doc = await (await fetch(`${base}/scenes.json`)).json(); let g = -1, prev = null;
+  places = doc.scenes.map(s => s.params?.place || null);
   crowd = doc.scenes.map(s => ((s.params?.cast || s.params?.people || []).length) + (s.params?.leader ? 1 : 0));
   groups = doc.scenes.map((s, i) => { const c = s.chip, same = c && prev && c.tag === prev.tag && c.title === prev.title, tr = s.transition || (same ? 'cut' : 'wipe'); if (i === 0 || tr === 'wipe') g++; prev = c; return g; });
 } catch (e) { console.warn('sticker: scenes.json', e.message); }
@@ -30,7 +33,8 @@ const mkc = () => { const c = document.createElement('canvas'); c.width = 1920; 
 const objCv = mkc(), tmp = mkc(), tmp2 = mkc(), sil = mkc(), lab = mkc();
 let frameN = -1; globalThis.THEME_LAYERS = [...(globalThis.THEME_LAYERS || []), tmp];
 const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
-const BORDER = 14, RING = Array.from({ length: 16 }, (_, i) => [Math.cos(i / 16 * 6.2832) * BORDER, Math.sin(i / 16 * 6.2832) * BORDER]).concat(Array.from({ length: 10 }, (_, i) => [Math.cos(i / 10 * 6.2832) * BORDER * .55, Math.sin(i / 10 * 6.2832) * BORDER * .55]));
+const ring = B => Array.from({ length: 16 }, (_, i) => [Math.cos(i / 16 * 6.2832) * B, Math.sin(i / 16 * 6.2832) * B]).concat(Array.from({ length: 10 }, (_, i) => [Math.cos(i / 10 * 6.2832) * B * .55, Math.sin(i / 10 * 6.2832) * B * .55]));
+const BORDER = 14, RING = ring(BORDER), RING_DECOR = ring(9);   // set dressing gets a thinner border than people and props
 // crowded scenes (5+ people) are drawn a bit smaller so the stickers keep air between them
 function gsAt(t) {
   const info = window.engineInfo; if (!info || !crowd) return GS;
@@ -56,7 +60,7 @@ function object(meta, fn) {
   b.translate(PX, PY); b.scale(gs, gs); b.translate(-PX, -PY); b.filter = CUT; b.drawImage(tmp, 0, 0); b.filter = 'none'; b.restore();
   const s = sil.getContext('2d'); s.globalCompositeOperation = 'source-over'; s.clearRect(rx, ry, rw, rh); s.drawImage(tmp2, rx, ry, rw, rh, rx, ry, rw, rh);
   s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff'; s.fillRect(rx, ry, rw, rh); s.globalCompositeOperation = 'source-over';
-  a.clearRect(rx, ry, rw, rh); for (const [dx, dy] of RING) a.drawImage(sil, rx, ry, rw, rh, rx + dx, ry + dy, rw, rh);
+  a.clearRect(rx, ry, rw, rh); for (const [dx, dy] of (meta.kind === 'decor' ? RING_DECOR : RING)) a.drawImage(sil, rx, ry, rw, rh, rx + dx, ry + dy, rw, rh);
   a.drawImage(tmp2, rx, ry, rw, rh, rx, ry, rw, rh);
   const o = objCv.getContext('2d'); o.save(); o.shadowColor = 'rgba(8,20,30,0.32)'; o.shadowBlur = 22; o.shadowOffsetY = 10; o.drawImage(tmp, rx, ry, rw, rh, rx, ry, rw, rh); o.restore();
 }
@@ -82,8 +86,15 @@ function wordSticker(x, r, gs) {
   if (r.kind !== 'bubble' && an && r.k > .3) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(an[0], an[1], 15, 0, 7); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(an[0], an[1], 8.5, 0, 7); x.fill(); x.restore(); }
 }
 const STICK = ['#ffd23f', '#ff7a59', '#5fd3a1', '#7fb5ff'], INKC = { '#ff7a59': '#fff', '#5fd3a1': '#0f2a1f', '#7fb5ff': '#0f2a1f', '#ffd23f': '#0f2a1f', '#1f8a5b': '#fff' };
+const sceneAt = t => { const info = window.engineInfo; if (!info) return -1; let i = 0; info.scenes.forEach((s, k) => { if (t >= s.t0 - 1e-6) i = k; }); return i; };
 globalThis.THEME_HOOKS = Object.assign(globalThis.THEME_HOOKS || {}, {
-  object, labels: true,
+  object, labels: true, drawPerson, liteDecor: true,   // drawPerson: styles/sticker/people.js; liteDecor: library/decor.js draws fewer, separate pieces
+  // kitchen scenes: everybody wears the white apron and blue gloves of the preview (flags / wear events still win when they set them)
+  person(o) {
+    const F = globalThis.THEME_FRAME, i = F ? sceneAt(F.t) : -1;
+    if (i < 0 || !places || places[i] !== 'kitchen' || o.role === 'office') return o;
+    return { ...o, apron: Math.max(o.apron || 0, 1), gloves: o.role === 'supervisor' ? o.gloves : true };
+  },
   // big sign / sign-label scene: one huge word sticker (same colour logic, thicker border)
   signBoard(ctx, cx, cy, text, o, w, h, size, ic, icon) {
     const col = o.color || '#1f8a5b', fg = o.fg || '#fff', label = String(text).toUpperCase(), tilt = (hash(text) - .5) * .06;
