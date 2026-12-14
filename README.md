@@ -24,7 +24,7 @@ Claude Code drives all of this: you say "lag en instruksjonsvideo av denne filen
 
 ## Install
 ```
-git clone https://github.com/jurekpolok/instruks-video-skill.git ~/.claude/skills/instruks-video   # private repo: needs a GitHub login with access (gh auth login)
+git clone https://github.com/jurekpolok/instruks-video-skill.git ~/.claude/skills/instruks-video
 ~/.claude/skills/instruks-video/scripts/setup.sh                       # nb + en-us + en-gb
 ~/.claude/skills/instruks-video/scripts/setup.sh --langs de,nl,fr      # extra voices, or --langs all
 ~/.claude/skills/instruks-video/scripts/setup.sh --langs all --test    # also synthesises one test sentence per voice
