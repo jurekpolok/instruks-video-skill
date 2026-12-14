@@ -30,8 +30,7 @@ function trolley(x, fy, w, h) {                       // plate trolley: 4 shelve
   for (let k = 0; k < 4; k++) { const yy = fy - 40 - k * (h - 60) / 3; fillRR('#b9c6cc', x0, yy, w, 12, 5); if (k % 2 === 0) { P.plateStack(x - 28, yy, 4, { w: 80 }); P.plateStack(x + 28, yy, 3, { w: 80 }); } else { P.cup(x - 34, yy, 34, 38); P.cup(x, yy, 34, 38); P.glass(x + 36, yy, 26, 46); } }
   circ('#33454f', x0 + 14, fy - 14, 14); circ('#33454f', x0 + w - 14, fy - 14, 14);
 }
-function hoodPiece(x, y, wallBottom) { // wide stainless extractor hood with lamp strip; a steel wall panel under it ties it to the wall behind (no floating hood)
-  if (wallBottom) { fillRR('#dfe6e9', x - 10, y + 140, 596, wallBottom - y - 140, 4); fillRR('#cfd9dd', x - 10, y + 140, 596, 14, 4); ctx.strokeStyle = '#bfcbd0'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) line(x - 10 + i * 99.3, y + 154, x - 10 + i * 99.3, wallBottom); }
+function hoodPiece(x, y) { // wide stainless extractor hood with lamp strip
   poly('#aebbc1', [[x + 90, y], [x + 450, y], [x + 560, y + 130], [x - 20, y + 130]]);
   poly('#c8d2d6', [[x + 90, y], [x + 190, y], [x + 120, y + 130], [x - 20, y + 130]]);
   fillRR('#8c9ba2', x - 28, y + 122, 616, 24, 8); for (let i = 0; i < 7; i++) fillRR('#6f7f87', x + 10 + i * 78, y + 140, 50, 6, 3);
@@ -39,31 +38,11 @@ function hoodPiece(x, y, wallBottom) { // wide stainless extractor hood with lam
   fillRR('#9aa8af', x + 170, y - 86, 200, 90, 0); fillRR('#8c9ba2', x + 150, y - 100, 240, 16, 5);   // duct stub with ceiling flange (stays clear of the frame edge)
 }
 
-// Lite set dressing (themes that set THEME_HOOKS.liteDecor, e.g. sticker): a few separate pieces with air between them, no hood / backsplash /
-// tile wall, so each piece gets its own small die-cut outline and the people stay the main subject. Other themes keep the full set below.
-function decorLite(place, b) {
-  const out = [], top = b - 190;
-  if (place === 'kitchen') {
-    out.push({ id: 'ctr1', box: [50, top - 110, 520, b + 20], draw: () => { cabinet(60, top + 20, 450, 150); steelTop(50, top, 470); dishRack(90, top, 190); cupRack(300, top, 190); } });
-    out.push({ id: 'trolley', box: [1740, b - 380, 1900, b + 40], draw: () => trolley(1830, b + 6, 150, 360) });
-  } else if (place === 'changing-room') {
-    const lw = 128, lh = 400, tp = b - lh, cols = ['#2b4c9b', '#1f8a5b', '#2b4c9b'];
-    out.push({ id: 'lockersA', box: [50, tp - 20, 3 * lw + 70, b + 16], draw: () => {
-      for (let i = 0; i < 3; i++) { const x = 60 + i * lw; fillRR(cols[i], x, tp, lw - 4, lh, 6); fillRR('rgba(255,255,255,.16)', x + 10, tp + 12, lw - 24, 10, 4);
-        for (let v = 0; v < 5; v++) fillRR('rgba(0,0,0,.22)', x + 22, tp + 40 + v * 14, lw - 48, 6, 3);
-        fillRR('#ffffff', x + lw / 2 - 20, tp + 150, 36, 24, 4); fillRR(C.steelD, x + lw - 38, tp + 210, 10, 40, 5); } } });
-    out.push({ id: 'bench', box: [1380, b - 130, 1700, b + 40], draw: () => { ctx.save(); ctx.translate(560, 0); fillRR('#a47a45', 830, b - 70, 260, 26, 8); fillRR('#8a6838', 850, b - 44, 18, 54, 3); fillRR('#8a6838', 1052, b - 44, 18, 54, 3);
-      fillRR('#ffffff', 880, b - 104, 70, 34, 6); fillRR(C.green2, 884, b - 100, 62, 8, 3); fillRR('#ffffff', 960, b - 96, 60, 26, 6); fillRR(C.blue, 964, b - 92, 52, 7, 3); ctx.restore(); } });
-  }
-  return out;
-}
-
 export function decorFor(place, fy = FY) {
   const b = BASE(fy), out = [];
-  if (globalThis.THEME_HOOKS?.liteDecor) return decorLite(place, b);
   if (place === 'kitchen') {
     const top = b - 190;
-    out.push({ id: 'hood', box: [600, 30, 1200, top - 118], draw: () => hoodPiece(630, 170, top - 120) });   // hood hangs low enough to read as wall-mounted, panel reaches the backsplash
+    out.push({ id: 'hood', box: [600, 30, 1200, 280], draw: () => hoodPiece(630, 120) });
     out.push({ id: 'ctr1', box: [60, top - 150, 700, b + 20], draw: () => { backsplash(60, top, 640); cabinet(60, top + 20, 640, 170 - 20 + 0); steelTop(50, top, 660); dishRack(90, top, 250); cupRack(400, top, 260); } });
     out.push({ id: 'ctr2', box: [740, top - 170, 1260, b + 20], draw: () => { backsplash(740, top, 520); cabinet(740, top + 20, 520, 150); steelTop(730, top, 540); sink(760, top, 480); } });
     out.push({ id: 'ctr3', box: [1300, top - 150, 1760, b + 20], draw: () => { backsplash(1300, top, 460); cabinet(1300, top + 20, 460, 150); steelTop(1290, top, 480); dishRack(1330, top, 220); P.plateStack(1640, top, 5, { w: 110 }); P.plateStack(1710, top, 4, { w: 80 }); } });

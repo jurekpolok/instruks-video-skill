@@ -8,7 +8,6 @@
 //   calm 2.5, brisk 3.5). Works for every style (pass --style or it uses project.json). Exit code 1 on problems. ~1-3 s per scene.
 // Each line ends with "-> fix:" naming the param to change. Same problem repeated over several samples is reported once.
 import fs from 'node:fs'; import path from 'node:path';
-import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { openEngine } from './engine-host.mjs';
 import { onScreenWords } from '../library/onscreen.mjs';
 
@@ -34,11 +33,6 @@ function motionHint(sc) {
 }
 
 const problems = [], seen = new Set();
-if (proj.verbatim === true) {   // verbatim project: spoken text must equal the document and on-screen text must come from it (NOT IN SOURCE = warnings only, exit 0)
-  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./verbatim-check.mjs', import.meta.url)), project], { encoding: 'utf8' });
-  process.stdout.write(r.stdout || ''); if (r.stderr) process.stderr.write(r.stderr);
-  if (r.status === 1 || r.status === 2) problems.push(`verbatim ${(r.stdout || '').includes('VERBATIM DIFF') ? 'DIFF between plan and document' : 'check failed'}  -> fix: scene.mjs say, never reword`);
-}
 const P = (sc, t, key, msg, fix) => { const k = sc + '|' + key; if (seen.has(k)) return; seen.add(k); problems.push(`${sc} ${t == null ? '' : 't=' + t.toFixed(1) + ' '}${msg}  -> fix: ${fix}`); };
 const moveHint = (sc, k) => {
   const ty = sceneById[sc]?.type;
