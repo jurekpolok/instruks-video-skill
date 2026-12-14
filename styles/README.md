@@ -37,7 +37,7 @@ Everything must be a pure function of `t` (no Date.now, seeded random only).
 | style | state | what is missing |
 |---|---|---|
 | flat-vector | complete (reference, approved look) | |
-| sticker | stub: white die-cut outline + soft shadow | rounder/thicker line art, pastel palette, bounce on entrances |
+| sticker | complete: canvas port of the MIT "Sticker explainer" (animation-styles #51), see styles/sticker/NOTES.md | |
 | blueprint | stub: blue grid, white ring outline of every shape | real inner line art (edge detection or a line-art mode in the person/prop code), dimension ticks, monospace labels |
 | tech-line | stub: dark, cyan glowing outlines, faint grid | thinner uniform strokes, node/circuit decoration, HUD labels |
 | paper-cutout | stub: paper edge + offset shadow + grain | layered parallax (two bg layers), torn-edge shapes, slight wobble on motion |

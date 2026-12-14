@@ -2,26 +2,27 @@
 // people, props, word stickers, card(), place() pop-in, actor(), peel backdrops). This file only decides WHAT goes where, using the original shot
 // layouts (style-previews-3 sticker-explainer-v2: beat1 desk + supervisor + word sticker, beat2 arrivals, beat3 line-up + clipboard + ticks) with the
 // plan's data (people, props, labels, events) substituted in. No camera, objects pop in one after another and slide off before the next shot.
-import * as O from './original.js';
-const { P, place, actor, word, card, discs, spr, gshadow, memo, makeSticker, rr, circ, cl, lerp, eo3, eio, ramp, alt, BCC, NAVY, INK, RED, CREAM, STEEL } = O;
+import * as O from './kit.js';
+const { P, place, actor, word, card, discs, spr, gshadow, rr, circ, cl, lerp, eo3, eio, ramp, alt, BCC, NAVY, INK, RED, CREAM, STEEL } = O;
 const g = () => O.getCtx();
-const GROUND = 850, GREEN2 = '#14724b';
+const GROUND = 850, GREEN2 = O.T1, YEL = O.Y, TEAL = O.T1, PINK = O.PK, PINK2 = O.PK2, ORANGE = O.OR, SKYC = O.SKY;
 const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
-const WC = [[NAVY, '#fff'], [BCC.hivis, INK], [RED, '#fff'], [GREEN2, '#fff']];
+const WC = [[YEL], [TEAL], [PINK2], [ORANGE]];   // word sticker fills: the original's bright set
 
 // ------------------------------------------------------------------ word stickers (the original's word(), placed so they stay inside the frame / out of the chip)
-function wordW(text, size, px = 36, b = 14) { const c = g(); c.save(); c.font = `800 ${size}px Cap`; const w = c.measureText(text).width + px * 2 + b * 2; c.restore(); return w; }
+const wordW = (text, size) => O.wordW(text, size);
 export function wordSz(text, size, maxW = 1560) { let s = size; while (s > 30 && wordW(text, s) > maxW) s -= 2; return s; }
 function wordAt(Q, text, x, y, o = {}) {
   if (!text) return;
-  const k = o.ci ?? 0, [bg, fg] = o.col || WC[k % WC.length];
-  const size = wordSz(text, o.size ?? (text.length <= 7 ? 76 : text.length <= 14 ? 58 : text.length <= 22 ? 48 : 40));
-  const w = wordW(text, size), px = size > 70 ? 40 : 34, py = Math.round(size * .26);
-  x = cl(x, w / 2 + 30, 1920 - w / 2 - 30); if (y < 196 && x - w / 2 < 450) x = 450 + w / 2;
-  P({ x, y, in: o.in ?? Q.B + .7, dur: .3, fy: o.fy ?? -30, rot: (hash(text) - .5) * .07, wob: .004, ph: k, out: o.out ?? Q.out, od: .3, oy: -400, ox: 0, orot: 0 }, () => word(text, { size, fg, bg, px, py, r: Math.round(size * .36) }));
+  const k = o.ci ?? 0, [bg] = o.col || WC[k % WC.length];
+  const burstIt = /\d/.test(text) && text.length <= 12 && !o.noBurst;
+  const size = wordSz(text, o.size ?? (text.length <= 7 ? 128 : text.length <= 14 ? 100 : text.length <= 22 ? 76 : 58));
+  const w = burstIt ? 300 : wordW(text, size);
+  x = cl(x, w / 2 + 30, 1920 - w / 2 - 30); if (y < 262 && x - w / 2 < 580) x = 580 + w / 2;
+  P({ x, y, in: o.in ?? Q.B + .7, rot: (hash(text) - .5) * .3, out: o.out ?? Q.out, od: .4, oy: -400, ox: 0, orot: 0 }, () => burstIt ? O.burst(text, 150, k % 2 ? O.RED : O.PK, Math.min(96, 560 / Math.max(2, text.length) * 1.5)) : word(text, { size, bg }));
 }
-const sparkleAt = (Q, x, y, t0, sc = .4) => P({ x, y, in: t0, dur: .3, sc, spin: .3, wob: 0, out: Q.out, od: .3, oy: -300, ox: 0 }, () => spr(O.sparkle()));
-const tickAt = (Q, x, y, t0, sc = .46) => P({ x, y, in: t0, dur: .28, sc, spin: 0, wob: 0, out: Q.out, od: .3 }, () => spr(O.tick()));
+const sparkleAt = (Q, x, y, t0, sc = .4) => P({ x, y, in: t0, sc, out: Q.out, od: .4, oy: -300, ox: 0 }, () => spr(O.sparkle()));
+const tickAt = (Q, x, y, t0, sc = .46) => P({ x, y, in: t0, sc, out: Q.out, od: .4 }, () => spr(O.tick()));
 
 
 // idle life: the original's actors bob 3 px; on top of that people (and the appliance) breathe by +-2 % about the feet, so a held shot is never a still image.
@@ -31,7 +32,7 @@ function track(x, y, w, h, o = {}) { if (O.T_() < (o.in ?? 0)) return; const c =
 function A(id, o) { const b = breathe(o.ph || 0); actor(id, { ...o, sc: o.sc * b }); const hh = 800 * o.sc * b; track(o.x, o.y - hh * .55, 190 * o.sc, hh * .45, o); track(o.x, o.y - hh * .3, 190 * o.sc, hh * .4, o); track(o.x, o.y, 190 * o.sc, hh, o); }
 
 // ------------------------------------------------------------------ people
-const SCALE = { solo: .74, pair: .7, leader: .66, vol: .62, dev: .78 };
+const SCALE = { solo: .68, pair: .64, leader: .63, vol: .6, dev: .7 };
 function pickIds(cast) {
   const used = new Set(), out = [], free = ['C', 'A', 'B', 'D'];
   const want = c => {
@@ -98,11 +99,7 @@ const GP = {
   zone: { w: 660, h: 150, cy: 832, sc: 1, center: 1, floor: 1, draw: (Q, pr) => spr(O.matSt(/red/i.test(pr.color || '') ? RED : BCC.green, /red/i.test(pr.color || '') ? 'r' : 'g')) },
 };
 GP.coffee = { ...GP.machine, sc: .62 }; GP.printer = { ...GP.desk, sc: .62 }; GP.box = GP.crate; GP.pallet = GP.crate; GP.laptop = null;
-function iconSprite(icon) {
-  const K = { warning: 3.4, stop: 3.4, fire: 1.35, firstaid: .88, info: 1.6, check: 3.6, user: 1.9, phone: 3.2, clock: 2.2, lock: 1.6, key: 3.2, mail: 2.9, photo: 3.2, gear: 3.2, run: 3.4 };
-  const m = { warning: () => spr(O.warnSt()), stop: () => spr(O.warnSt()), fire: () => spr(O.bellSt()), firstaid: () => spr(O.crossSt()), info: () => spr(O.shieldSt()), check: () => spr(O.tick()), user: () => spr(O.head('C')), phone: () => spr(O.badge('crate')), clock: () => O.clockDraw(0), lock: () => spr(O.shieldSt()), key: () => spr(O.badge('shelf')), mail: () => spr(O.planeSt()), photo: () => spr(O.badge('crate')), gear: () => spr(O.badge('shelf')), run: () => spr(O.warnSt()) };
-  const c = g(); c.save(); const k = K[icon] || 3.6; c.scale(k, k); (m[icon] || (() => spr(O.tick())))(); c.restore();
-}
+function iconSprite(icon) { O.icon(icon || 'check').draw(); }
 function stateOf(Q, pr, t) { let s = pr.state || null; for (const e of Q.ev) if (e.do === 'state' && (e.target === pr.id || (Q.isMachine && e.target === 'machine')) && e.T <= t) s = e.to; return s; }
 function dwState(Q, pr, t) {
   const s = stateOf(Q, pr, t) || 'on', T0 = Q.ev.filter(e => e.do === 'state' && e.T <= t).map(e => e.T).pop() ?? Q.B, nb = Q.lang === 'nb' ? 'PÅ' : 'ON', m = pr.machine || Q.p.machine || {};
@@ -111,10 +108,7 @@ function dwState(Q, pr, t) {
   if (s === 'running') { const k = ramp(t, T0, T0 + 3); return { disp: m.text || nb, water: k * (m.water ?? 1), load: k > .5 ? 0 : 1 }; }
   return { disp: m.text || nb, load: 1, water: 0 };
 }
-function steam(Q, t, x, y) {
-  const c = g();
-  for (let i = 0; i < 4; i++) { const ph = ((t - Q.B) * .42 + i / 4) % 1; c.save(); c.translate(x + (i % 3) * 40 + Math.sin(ph * 6 + i * 2) * 14, y - ph * 110); const s = .3 + ph * .35; c.scale(s, s); c.globalAlpha = Math.min(1, ph * 10) * (1 - ph * ph * ph); spr(O.cloud()); c.restore(); }
-}
+function steam(Q, t, x, y) { for (let i = 0; i < 3; i++) { const p = cl(((t - Q.B) * .5 + i * .22) % 1.2, 0, 1); if (p > .05) O.steam(x + (i - 1) * 38, y, p, O.T_() * 1.6, i, .9); } }
 
 // ------------------------------------------------------------------ the original's shots
 // step-person = beat1/beat2: hero prop on the floor line + 1-2 people (+ small side prop) + word stickers. Cap: 2 people, hero + 1 side prop, 1 wall prop.
@@ -186,7 +180,7 @@ function machine(Q) {
   const { p, t, B, out } = Q, pr = { id: 'machine', kind: 'machine', machine: p.machine, state: p.state || 'on' }; Q.isMachine = true;
   const clock = !!p.clock, mx = clock ? 1180 : 960, sc = clock ? .86 : 1.0;
   P({ x: mx, y: 872, in: B + .08, fy: 200, sc: sc * breathe(0, .012), wob: 0, out, od: .3 }, () => { GP.machine.draw(Q, pr, O.T_()); });
-  const st = stateOf(Q, pr, t); if (st === 'running') steam(Q, t, mx - 40 * sc, 872 - 540 * sc);
+  const st = stateOf(Q, pr, t); if (st === 'running') steam(Q, t, mx, 872 - 592 * sc);
   if (p.door) P({ x: 1700, y: 880, in: B + .4, fy: 100, sc: .8, wob: 0, out, od: .3 }, () => spr(O.door(p.door === 'open')));
   if (clock) {
     const [a, b] = String(p.clock).split('>').map(x => { const m = /(\d{1,2})[:.](\d{2})/.exec(x); return m ? +m[1] * 60 + +m[2] : null; }), a0 = a ?? 600, span = b == null ? 0 : (b - a0 + 1440) % 1440, k = eio(ramp(t, B, Q.sc.t1));
@@ -246,11 +240,11 @@ function screenContent(Q, S, w, h, fs) {
   const c = g(), t = O.T_(), sp = S.screen || { kind: 'checklist' }, kind = sp.kind || 'checklist', items = (sp.items || sp.rows || []).map(rowOf);
   c.fillStyle = '#f6f8f8'; c.fillRect(0, 0, w, h);
   const bar = Math.round(h * .115);
-  c.fillStyle = BCC.green; c.fillRect(0, 0, w, bar);
-  c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillStyle = YEL; c.fillRect(0, 0, w, bar); c.fillStyle = INK; c.fillRect(0, bar - 3, w, 5);
+  c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle';
   const title = sp.title || '', sub = sp.subtitle || '';
-  if (title) { let s = fs * 1.05; c.font = `800 ${s}px Cap`; while (c.measureText(title).width > w - 56 && s > 16) { s -= 2; c.font = `800 ${s}px Cap`; } c.fillText(title, 26, sub ? bar * .38 : bar / 2); }
-  else { c.fillStyle = '#fff'; rr(c, 26, bar / 2 - 8, w * .4, 16, 8); c.fill(); }
+  if (title) { let s = fs * 1.05; c.font = `400 ${s}px Lilita, Cap`; while (c.measureText(title).width > w - 56 && s > 16) { s -= 2; c.font = `400 ${s}px Lilita, Cap`; } c.fillText(title, 26, sub ? bar * .38 : bar / 2); }
+  else { c.fillStyle = INK; rr(c, 26, bar / 2 - 8, w * .4, 16, 8); c.fill(); }
   if (sub) { c.globalAlpha = .75; c.font = `700 ${fs * .72}px Cap`; c.fillText(sub, 26, bar * .72); c.globalAlpha = 1; }
   const btn = sp.button ? Math.round(h * .115) : 0, top = bar + 14, avail = h - top - btn - (btn ? 30 : 14);
   if (kind === 'message') {
@@ -285,7 +279,7 @@ function screenContent(Q, S, w, h, fs) {
     c.restore(); rows.push({ y: y + bh / 2, i });
   }
   if (sp.button) { const e = Q.ev.find(e => e.do === 'press' && (e.target === 'button' || e.target === undefined)), pr = e ? ramp(t, e.T, e.T + .1) : 0, by = h - btn - 16;
-    c.fillStyle = pr > 0 ? GREEN2 : BCC.green; rr(c, 24, by, w - 48, btn, 22); c.fill(); c.fillStyle = '#fff'; c.font = `800 ${fs * 1.02}px Cap`; c.textAlign = 'center'; c.fillText(sp.button, w / 2, by + btn / 2 + 2); c.textAlign = 'left';
+    c.fillStyle = pr > 0 ? PINK2 : PINK; rr(c, 24, by, w - 48, btn, 22); c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); c.fillStyle = INK; c.font = `800 ${fs * 1.02}px Cap`; c.textAlign = 'center'; c.fillText(sp.button, w / 2, by + btn / 2 + 2); c.textAlign = 'left';
     if (e && t > e.T && t < e.T + .8) { const k = ramp(t, e.T, e.T + .8); c.strokeStyle = `rgba(232,240,58,${1 - k})`; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, by + btn / 2, 30 + k * 120, 0, 7); c.stroke(); } }
   // tap ring on a row
   for (const e of Q.ev) if (e.do === 'tap' && t > e.T && t < e.T + .7) {
@@ -297,9 +291,9 @@ function screenContent(Q, S, w, h, fs) {
 function deviceScreen(Q) {
   const { p, t, B, out } = Q, dev = p.device || 'phone', S = { screen: p.screen, env: Q.env };
   if (dev === 'phone') {
-    const sc = Math.min(p.scale ?? 1, 1) * .95, cx = p.x != null ? p.x * 1920 : 780;
-    P({ x: cx, y: 545, in: B + .1, fy: 120, rot: -.02, sc, wob: 0, out, od: .3 }, () => {
-      card(460, 740, 54, '#16202b', 16); const c = g(); c.save(); rr(c, -214, -346, 428, 692, 38); c.clip(); c.translate(-214, -346); screenContent(Q, S, 428, 692, 31); c.restore();
+    const sc = Math.min(p.scale ?? 1, 1) * .86, cx = p.x != null ? p.x * 1920 : 780;
+    P({ x: cx, y: 520, in: B + .1, fy: 120, rot: -.02, sc, wob: 0, out, od: .3 }, () => {
+      card(460, 740, 54, PINK); const c = g(); c.save(); rr(c, -214, -346, 428, 692, 38); c.clip(); c.translate(-214, -346); screenContent(Q, S, 428, 692, 31); c.restore();
     });
     // the supervisor of the original (s11) stands right of the phone, with the phone-in-hand pose
     P({ x: 1460, y: 170, in: 99999, out }, () => { });
@@ -307,31 +301,36 @@ function deviceScreen(Q) {
   } else {
     const lap = dev === 'laptop', W_ = lap ? 1000 : 920, H_ = lap ? 600 : 680, sc = (p.scale ?? 1) * (lap ? .98 : .98), cx = p.x != null ? p.x * 1920 : 960;
     P({ x: cx, y: 520, in: B + .1, fy: 120, rot: -.015, sc, wob: 0, out, od: .3 }, () => {
-      card(W_, H_, 40, '#16202b', 16); const c = g(); c.save(); rr(c, -W_ / 2 + 22, -H_ / 2 + 22, W_ - 44, H_ - 44, 22); c.clip(); c.translate(-W_ / 2 + 22, -H_ / 2 + 22); screenContent(Q, S, W_ - 44, H_ - 44, 30); c.restore();
-      if (lap) { c.fillStyle = '#c3ccd0'; rr(c, -W_ / 2 - 60, H_ / 2 + 4, W_ + 120, 30, [0, 0, 18, 18]); c.fill(); }
+      card(W_, H_, 40, lap ? SKYC : ORANGE); const c = g(); c.save(); rr(c, -W_ / 2 + 22, -H_ / 2 + 22, W_ - 44, H_ - 44, 22); c.clip(); c.translate(-W_ / 2 + 22, -H_ / 2 + 22); screenContent(Q, S, W_ - 44, H_ - 44, 30); c.restore();
+      if (lap) { c.fillStyle = SKYC; rr(c, -W_ / 2 - 60, H_ / 2 + 14, W_ + 120, 34, [0, 0, 18, 18]); c.fill(); c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); }
     });
   }
   if (dev === 'phone' && p.screen?.kind === 'message') [[-92, -92, 'A'], [92, -92, 'B'], [-92, 92, 'C'], [92, 92, 'D']].forEach(([dx, dy, id], i) => P({ x: 1700 + dx * .66, y: 330 + dy * .66, in: B + .5 + i * .12, dur: .3, sc: .66, out, od: .3, oy: -500, ox: 0, orot: 0, rot: (i - 1.5) * .04 }, () => spr(O.head(id))));
   let ci = 0;
-  for (const e of Q.ev) if (e.do === 'label' && e.text) wordAt(Q, e.text, dev === 'phone' ? 1420 : 960, dev === 'phone' ? 235 : 190, { ci: ci++, in: e.T, out: e.dur >= 30 ? out : Math.min(out, e.T + Math.max(1.5, e.dur)) });
+  for (const e of Q.ev) if (e.do === 'label' && e.text) wordAt(Q, e.text, dev === 'phone' ? 1420 : 960 + (ci % 2 ? 420 : -420), dev === 'phone' ? 235 : 150, { ci: ci++, in: e.T, out: e.dur >= 30 ? out : Math.min(out, e.T + Math.max(1.5, e.dur)) });
   const ticks = Q.ev.filter(e => e.do === 'tick');
   if (ticks.length && dev === 'phone') { const dn = Math.max(...ticks.map(e => e.T)); if (t > dn) sparkleAt(Q, 1060, 230, dn + .3, .4); }
 }
 
-// checklist = big rows in the language of the original's phone rows / clipboard (each row its own sticker, ticks pop in)
-function rowStickers(Q, rows, o = {}) {
-  const { B, out, t } = Q, n = rows.length, cols = n > 5 ? 2 : 1, per = Math.ceil(n / cols), rowH = Math.min(o.rowH ?? 128, 640 / per), cw = cols === 1 ? 1100 : 860, y0 = o.top ?? 330;
+// checklist / steps / summary = ONE big die-cut card (white, ink outline, bright header in Lilita); the items slap in one by one inside it
+function rowCard(Q, rows, o = {}) {
+  const { B, out } = Q, n = rows.length, cols = n > 4 ? 2 : 1, per = Math.ceil(n / cols), cw = cols === 1 ? 1180 : 1560, rowH = Math.min(118, 560 / per), gap = 22, pad = 44, hh = 118;
+  const bodyH = per * rowH + (per - 1) * gap + pad * 2, ch = hh + bodyH, cy = 515 - 20, top = cy - ch / 2;
+  P({ x: 960, y: cy, in: B + .1, rot: -.008, out, od: .4, oy: 700, ox: 0, orot: 0 }, () => {
+    const c = g(); card(cw, ch, 44, '#fff'); c.save(); c.beginPath(); c.roundRect(-cw / 2, -ch / 2, cw, ch, 44); c.clip(); c.fillStyle = o.head || YEL; c.fillRect(-cw / 2, -ch / 2, cw, hh); c.restore();
+    c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.moveTo(-cw / 2, -ch / 2 + hh); c.lineTo(cw / 2, -ch / 2 + hh); c.stroke();
+    c.beginPath(); c.roundRect(-cw / 2, -ch / 2, cw, ch, 44); c.stroke();
+    if (o.title) { const ts = wordSz(o.title, 84, cw - 140); c.font = `400 ${ts}px Lilita, Cap`; c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.title, 0, -ch / 2 + hh / 2 + 4); }
+  });
   rows.forEach((r, i) => {
-    const col = Math.floor(i / per), row = i % per, x = cols === 1 ? 960 : 960 + (col ? 450 : -450), y = y0 + row * (rowH + 8) + rowH / 2, inT = r.inT ?? B + .3 + i * .15;
-    P({ x, y, in: inT, dur: .3, fy: 60, rot: (i % 2 ? .006 : -.006), wob: 0, spin: 0, out, od: .3 }, () => {
-      const c = g(); card(cw, rowH, 26, '#f6f8f8', 12); const bs = rowH * .56, bx = -cw / 2 + 26 + bs / 2, tk = r.tk ?? 0, hv = r.hv ?? 0;
-      if (hv > .1) { c.fillStyle = '#fff6c2'; rr(c, -cw / 2, -rowH / 2, cw, rowH, 26); c.fill(); }
-      if (o.steps) { circ(c, bx, 0, bs / 2 + 2, BCC.green); c.fillStyle = '#fff'; c.font = `800 ${bs * .7}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), bx, 3); }
-      else {
-        c.fillStyle = tk > 0 ? BCC.green : '#eef2f2'; c.strokeStyle = tk > 0 ? BCC.green : '#b6c4c4'; c.lineWidth = 6; rr(c, bx - bs / 2, -bs / 2, bs, bs, 14); c.fill(); c.stroke();
-        if (tk > 0 || o.ticked) { const k = o.ticked ? 1 : tk; c.save(); c.translate(bx, 2); c.scale(k, k); c.strokeStyle = '#fff'; c.lineWidth = bs * .16; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-bs * .24, bs * .03); c.lineTo(-bs * .05, bs * .22); c.lineTo(bs * .28, bs * -.2); c.stroke(); c.restore(); if (o.ticked) { c.fillStyle = BCC.green; rr(c, bx - bs / 2, -bs / 2, bs, bs, 14); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = bs * .16; c.beginPath(); c.moveTo(bx - bs * .24, bs * .03); c.lineTo(bx - bs * .05, bs * .22); c.lineTo(bx + bs * .28, bs * -.2); c.stroke(); } }
-      }
-      c.fillStyle = INK; let s = Math.min(60, rowH * .42); c.font = `700 ${s}px Cap`; c.textAlign = 'left'; c.textBaseline = 'middle'; const tx = bx + bs / 2 + 28, mw = cw / 2 - tx - 30; while (c.measureText(r.text).width > mw && s > 20) { s -= 2; c.font = `700 ${s}px Cap`; }
+    const col = Math.floor(i / per), row = i % per, x = cols === 1 ? 960 : 960 + (col ? 390 : -390), w = cols === 1 ? 1080 : 700, y = top + hh + pad + row * (rowH + gap) + rowH / 2, inT = r.inT ?? B + .35 + i * .22;
+    P({ x, y, in: inT, rot: (i % 2 ? .006 : -.006), out, od: .4, oy: 700, ox: 0, orot: 0 }, () => {
+      const c = g(), bs = rowH * .62, bx = -w / 2 + rowH * .5, tk = r.tk ?? 0;
+      c.fillStyle = r.hv > .1 ? '#FFF3B0' : '#EAF4FF'; rr(c, -w / 2, -rowH / 2, w, rowH, rowH / 2); c.fill(); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
+      if (o.steps) { circ(c, bx, 0, bs / 2 + 4, [TEAL, PINK2, YEL, ORANGE][i % 4]); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = INK; c.font = `400 ${bs * .85}px Lilita, Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), bx, 4); }
+      else { const done = tk > 0 || o.ticked; c.fillStyle = done ? TEAL : '#fff'; rr(c, bx - bs / 2, -bs / 2, bs, bs, 12); c.fill(); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
+        if (done) { const k = o.ticked ? 1 : tk; c.save(); c.translate(bx, 2); c.scale(k, k); c.strokeStyle = INK; c.lineWidth = bs * .24; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-bs * .24, bs * .03); c.lineTo(-bs * .05, bs * .22); c.lineTo(bs * .28, bs * -.2); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = bs * .12; c.stroke(); c.restore(); } }
+      c.fillStyle = INK; let s = Math.min(58, rowH * .5); c.font = `700 ${s}px Cap`; c.textAlign = 'left'; c.textBaseline = 'middle'; const tx = bx + bs / 2 + 28, mw = w / 2 - tx - 26; while (c.measureText(r.text).width > mw && s > 20) { s -= 2; c.font = `700 ${s}px Cap`; }
       c.fillText(r.text, tx, 3);
     });
   });
@@ -343,53 +342,49 @@ function checklist(Q) {
     const rv = Q.ev.find(e => e.do === 'reveal' && hitT(e, it, i));
     return { text: it.text, tk: tickOf(Q, it, i), hv: hiOf(Q, it, i), inT: rv ? rv.T : undefined };
   });
-  const n = rows.length, rowH = Math.min(n <= 4 ? 150 : 128, 640 / (n > 5 ? Math.ceil(n / 2) : n)), h = (n > 5 ? Math.ceil(n / 2) : n) * (rowH + 8);
-  const top = Math.max(300, 560 - h / 2 + 60);
-  if (p.title) wordAt(Q, p.title, 960, top - 78, { ci: 0, in: B + .1, size: 76 });
-  rowStickers(Q, rows, { top, rowH });
-  const allDone = rows.length && rows.every(r => r.tk > .99); if (allDone) sparkleAt(Q, 1560, top - 40, Q.t, .5);
+  rowCard(Q, rows, { title: p.title, head: TEAL });
+  const allDone = rows.length && rows.every(r => r.tk > .99); if (allDone) sparkleAt(Q, 1700, 190, Q.t, .6);
 }
 function stepsOrSummary(Q, steps) {
   const { p, B } = Q, items = (steps ? p.steps : p.points || []).map(rowOf);
   const rows = items.map((it, i) => { const rv = Q.ev.find(e => (e.do === 'reveal' || e.do === 'highlight') && hitT(e, it, i)); return { text: it.text, inT: rv ? rv.T : undefined, hv: hiOf(Q, it, i) }; });
-  const n = rows.length, rowH = Math.min(128, 640 / (n > 5 ? Math.ceil(n / 2) : n)), h = (n > 5 ? Math.ceil(n / 2) : n) * (rowH + 8), top = Math.max(300, 560 - h / 2 + 60);
-  if (p.title) wordAt(Q, p.title, 960, top - 78, { ci: steps ? 0 : 3, in: B + .1, size: 76 });
-  rowStickers(Q, rows, { top, rowH, steps, ticked: !steps });
+  rowCard(Q, rows, { title: p.title, head: steps ? YEL : PINK2, steps, ticked: !steps });
 }
 
 // sign-label / warning: the original's word stickers and icon stickers
-const SCOL = { green: [GREEN2, '#fff'], red: [RED, '#fff'], yellow: [BCC.hivis, INK], blue: [NAVY, '#fff'], orange: ['#e8a21f', INK] };
-const colOf = (c, d) => SCOL[c] || (/^#/.test(c || '') ? [c, '#fff'] : SCOL[d]);
+const SCOL = { green: [TEAL], red: [PINK], yellow: [YEL], blue: [SKYC], orange: [ORANGE] };
+const colOf = (c, d) => SCOL[c] || (/^#/.test(c || '') ? [c] : SCOL[d]);
 function signLabel(Q) {
   const { p, t, B, out } = Q, col = colOf(p.color, 'green'); let pulse = 0, shake = 0;
   for (const e of Q.ev) { if (e.do === 'pulse') pulse += Math.max(0, Math.sin(ramp(t, e.T, e.T + e.dur) * Math.PI)); if (e.do === 'shake') shake += Math.sin((t - e.T) * 40) * .04 * (t > e.T && t < e.T + e.dur ? 1 : 0); }
-  const text = p.text || '', size = wordSz(text, p.size ? Math.min(p.size * 1.6, 200) : text.length <= 8 ? 200 : text.length <= 14 ? 150 : 110, 1560), hasIcon = !!p.icon;
-  P({ x: 960, y: hasIcon ? 600 : 520, in: B + .15, dur: .35, fy: -60, sc: 1 + .06 * pulse, rot: (hash(text) - .5) * .04 + shake, wob: .004, out, od: .3, oy: -400, ox: 0, orot: 0 }, () => word(text, { size, fg: col[1], bg: col[0], px: 56, py: Math.round(size * .24), r: Math.round(size * .36), b: 18 }));
-  if (hasIcon) P({ x: 960, y: 320, in: B + .45, dur: .35, fy: -80, sc: .9, wob: 0, spin: .3, out, od: .3, oy: -400, ox: 0, orot: 0 }, () => iconSprite(p.icon));
-  if (p.sub) { const e = Q.ev.find(e => e.do === 'sub' || e.do === 'reveal'); wordAt(Q, p.sub, 960, hasIcon ? 790 : 730, { ci: 1, in: e ? e.T : B + 1.0, size: 62, col: [BCC.hivis, INK] }); }
-  for (const e of Q.ev) if (e.do === 'tick') tickAt(Q, 1660, hasIcon ? 600 : 520, e.T, .9);
+  const text = p.text || '', hasIcon = !!p.icon, size = wordSz(text, p.size ? Math.min(p.size * 1.6, 240) : text.length <= 8 ? 240 : text.length <= 14 ? 170 : 130, 1560);
+  P({ x: 960, y: hasIcon ? 570 : 520, in: B + .15, sc: 1 + .06 * pulse, rot: (hash(text) - .5) * .12 + shake, out, od: .4, oy: -400, ox: 0, orot: 0 }, () => word(text, { size, bg: col[0] }));
+  if (hasIcon) P({ x: 960, y: 300, in: B + .5, sc: .8, out, od: .4, oy: -400, ox: 0, orot: 0 }, () => iconSprite(p.icon));
+  if (p.sub) { const e = Q.ev.find(e => e.do === 'sub' || e.do === 'reveal'); wordAt(Q, p.sub, 960, hasIcon ? 800 : 740, { ci: 1, in: e ? e.T : B + 1.0, size: 68, col: [TEAL], noBurst: 1 }); }
+  for (const e of Q.ev) if (e.do === 'tick') tickAt(Q, 1660, hasIcon ? 590 : 520, e.T, 1.3);
 }
 function warning(Q) {
-  const { p, t, B, out } = Q, sev = { danger: [RED, '#fff'], caution: [BCC.hivis, INK], info: [NAVY, '#fff'], ok: [GREEN2, '#fff'] }[p.severity || 'danger'];
+  const { p, t, B, out } = Q, sev = { danger: [PINK, RED], caution: [YEL, O.OR], info: [SKYC, O.SHIRT], ok: [TEAL, O.T2] }[p.severity || 'danger'];
   let pulse = 0, shake = 0; for (const e of Q.ev) { if (e.do === 'pulse') pulse += Math.max(0, Math.sin(ramp(t, e.T, e.T + e.dur) * Math.PI)); if (e.do === 'shake') shake += Math.sin((t - e.T) * 40) * .05 * (t > e.T && t < e.T + e.dur ? 1 : 0); }
-  // the original's safety beat: supervisor in the 'stop' pose on the left, the big icon sticker beside him, title + text as stickers
-  A('S', { x: 430, y: GROUND, sc: .8, pose: (p.severity || 'danger') === 'danger' ? 'stop' : 'chin', in: B + .25, fy: 300, out, od: .3, ph: 0, bump: Q.ev.filter(e => e.do === 'pulse' || e.do === 'shake').map(e => e.T) });
-  P({ x: 1320, y: 520, in: B + .1, dur: .4, fy: 60, sc: 1.0 + .06 * pulse, rot: shake, wob: .006, out, od: .3, ox: 1500 }, () => iconSprite(p.icon || 'warning'));
-  const title = p.title || '', ts = wordSz(title, 80, 900);
-  P({ x: 1320, y: 235, in: B + .5, dur: .35, fy: -40, rot: -.03, wob: .004, out, od: .3, oy: -500, ox: 0, orot: 0 }, () => word(title, { size: ts, fg: sev[1], bg: sev[0], px: 44, py: Math.round(ts * .24), r: Math.round(ts * .36), b: 16 }));
+  A('S', { x: 430, y: GROUND, sc: .74, pose: (p.severity || 'danger') === 'danger' ? 'stop' : 'chin', in: B + .25, fy: 300, out, od: .4, ph: 0, bump: Q.ev.filter(e => e.do === 'pulse' || e.do === 'shake').map(e => e.T) });
+  // burst sticker behind the big icon sticker = emphasis
+  P({ x: 1320, y: 575, in: B + .1, sc: 1.0 + .06 * pulse, rot: shake - .12, out, od: .4, ox: 1500 }, () => O.burst('', 235, sev[1]));
+  P({ x: 1320, y: 575, in: B + .3, sc: 1.1 + .06 * pulse, rot: shake, out, od: .4, ox: 1500 }, () => iconSprite(p.icon || 'warning'));
+  const title = p.title || '', ts = wordSz(title, 104, 900);
+  P({ x: 1320, y: 190, in: B + .55, rot: -.05, out, od: .4, oy: -500, ox: 0, orot: 0 }, () => word(title, { size: ts, bg: sev[0] }));
   if (p.text) {
-    const rv = Q.ev.find(e => e.do === 'reveal'), T = rv ? rv.T : B + .9, c0 = g();
-    const lines = (() => { c0.save(); c0.font = '700 42px Cap'; const l = wrapText(c0, p.text, 760).slice(0, 3); c0.restore(); return l; })(), bh = lines.length * 56 + 48;
-    P({ x: 1320, y: 810 - bh / 2 + 30, in: T, dur: .35, fy: 80, rot: .015, wob: 0, out, od: .3, oy: 500, ox: 0, orot: 0 }, () => { card(840, bh, 30, '#fff', 14); const c = g(); c.fillStyle = INK; c.font = '700 42px Cap'; c.textAlign = 'left'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, -390, -bh / 2 + 24 + 28 + i * 56)); });
+    const rv = Q.ev.find(e => e.do === 'reveal'), T = rv ? rv.T : B + .95, c0 = g();
+    const lines = (() => { c0.save(); c0.font = '700 44px Cap'; const l = wrapText(c0, p.text, 780).slice(0, 3); c0.restore(); return l; })(), bh = lines.length * 58 + 56;
+    P({ x: 1320, y: 830 - bh / 2, in: T, rot: .015, out, od: .4, oy: 500, ox: 0, orot: 0 }, () => { card(860, bh, 34, '#fff'); const c = g(); c.fillStyle = INK; c.font = '700 44px Cap'; c.textAlign = 'left'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, -390, -bh / 2 + 28 + 29 + i * 58)); });
   }
 }
 function titleCard(Q) {
   const { p, B, out } = Q, e = Q.ev.find(e => e.do === 'reveal' || e.do === 'sub');
-  if (p.kicker) wordAt(Q, p.kicker, 960, 335, { in: B + .15, size: 40, col: [CREAM, BCC.green] });
-  const title = p.title || '', ts = wordSz(title, 190, 1500);
-  P({ x: 960, y: 520, rot: .015, in: B + .3, out, oy: 0, ox: 0, dur: .4, orot: 0, sc: 1, fx: -200 }, () => word(title, { size: ts, fg: BCC.green, bg: '#fff', px: 70, py: Math.round(ts * .18), r: Math.round(ts * .27), b: 18 }));
-  P({ x: 960, y: 520 + ts * .8, in: B + .6, out, dur: .3, ox: 0, oy: 500, orot: 0 }, () => card(300, 26, 13, '#fff', 8));
-  if (p.sub) wordAt(Q, p.sub, 960, 520 + ts * .8 + 110, { ci: 1, in: e ? e.T : B + 1.0, size: 54, col: [BCC.hivis, INK] });
+  if (p.kicker) wordAt(Q, p.kicker, 960, 330, { in: B + .15, size: 64, col: [PINK2], noBurst: 1 });
+  const title = p.title || '', ts = wordSz(title, 230, 1560);
+  P({ x: 960, y: 530, rot: .03, in: B + .3, out, od: .4, oy: 0, ox: 0, orot: 0 }, () => word(title, { size: ts, bg: YEL }));
+  P({ x: 960, y: 530 + ts * .62, in: B + .6, out, od: .4, ox: 0, oy: 500, orot: 0 }, () => card(360, 30, 15, TEAL));
+  if (p.sub) wordAt(Q, p.sub, 960, 530 + ts * .62 + 120, { ci: 1, in: e ? e.T : B + 1.0, size: 90, col: [TEAL], noBurst: 1 });
 }
 function pictureInsert(Q) {
   const { p, t, B, out } = Q, im = Q.env?.images?.[p.image], fw = 1040, ar = im ? im.height / im.width : (p.ratio || .62), fh = Math.min(fw * ar, 620), iw = fh / ar > fw ? fw : fh / ar, cx = (p.x ?? .5) * 1920, cy = 520;
@@ -415,15 +410,15 @@ export const SCENES = { 'step-person': stepPerson, lineup, machine, checklist, '
 
 // chapter card = the original's chapter(): kicker word, big title word, underline, plate + cutlery stickers sliding in; slides off before the first backdrop peels in
 export function chapter(Q, ch) {
-  const o = Q.end - .35, B = { out: o };
-  if (ch.kicker) P({ x: 960, y: 335, rot: -.02, in: .15, out: o, oy: -500, ox: 0, orot: .05 }, () => word(ch.kicker, { size: wordSz(ch.kicker, 40, 1500), fg: BCC.green, bg: CREAM, px: 40, py: 20, r: 36 }));
-  let lines = [ch.title || ''], size = 200; const cc = g();
-  if (wordW(lines[0], size) > 1500) { const words = lines[0].split(' ');
+  const o = Q.end - .35;
+  if (ch.kicker) P({ x: 960, y: 225, rot: -.04, in: .15, out: o, oy: -500, ox: 0, orot: .05 }, () => word(ch.kicker, { size: wordSz(ch.kicker, 70, 1500), bg: O.PK2 }));
+  let lines = [ch.title || ''], size = 250;
+  if (wordW(lines[0], size) > 1560) { const words = lines[0].split(' ');
     if (words.length > 1) { let best = 1, bd = 1e9; for (let i = 1; i < words.length; i++) { const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length); if (d < bd) { bd = d; best = i; } } lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')]; } }
-  size = Math.min(lines.length > 1 ? 150 : 200, Math.min(...lines.map(l => wordSz(l, lines.length > 1 ? 150 : 200, 1500))));
-  lines.forEach((l, i) => { const y = lines.length > 1 ? 500 + (i - .5) * size * 1.5 + 40 : 520; P({ x: 960, y, rot: (i ? -.012 : .015), in: .3 + .12 * i, out: o + .04, ox: 0, oy: 0, dur: .4, orot: 0, sc: 1.0, fx: -200 }, () => word(l, { size, fg: BCC.green, bg: '#fff', px: 70, py: Math.round(size * .18), r: Math.round(size * .27), b: 18 })); });
-  const yl = lines.length > 1 ? 500 + size * 1.5 * .5 + size * .85 + 20 : 735;
-  P({ x: 960, y: Math.min(yl, 800), in: .6, out: o + .08, dur: .3, ox: 0, oy: 500, orot: 0 }, () => { card(300, 26, 13, '#fff', 8); });
-  P({ x: 1620, y: 830, rot: .22, in: .7, out: o + .1, ox: 900, oy: 300, orot: .5, sc: 1.1 }, () => spr(O.plateSt()));
-  P({ x: 300, y: 790, rot: -.2, in: .8, out: o + .12, ox: -800, oy: 300, orot: -.5, sc: .72 }, () => spr(O.cutlerySt()));
+  size = Math.min(lines.length > 1 ? 190 : 250, Math.min(...lines.map(l => wordSz(l, lines.length > 1 ? 190 : 250, 1560))));
+  lines.forEach((l, i) => { const y = lines.length > 1 ? 570 + (i - .5) * size * 1.2 + 20 : 560; P({ x: 960, y, rot: (i ? -.03 : .04), in: .35 + .2 * i, out: o + .04, ox: 0, oy: 0, orot: 0 }, () => word(l, { size, bg: i ? O.T1 : O.Y })); });
+  const yl = lines.length > 1 ? 570 + size * 1.2 + 70 : 560 + size * .55 + 50;
+  P({ x: 960, y: Math.min(yl, 815), in: .7, out: o + .08, ox: 0, oy: 500, orot: 0 }, () => card(360, 30, 15, O.T1));
+  P({ x: 330, y: 840, rot: -.2, in: .85, out: o + .1, ox: -800, oy: 300, orot: -.5, sc: 1.2 }, () => spr(O.sparkle()));
+  P({ x: 1610, y: 250, rot: .2, in: 1.0, out: o + .12, ox: 800, oy: -300, orot: .5, sc: .9 }, () => spr(O.sparkle()));
 }
