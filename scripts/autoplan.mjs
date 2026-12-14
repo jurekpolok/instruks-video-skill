@@ -290,7 +290,7 @@ if (verbatim) {
   const RS = readableSections(doc);
   const docTitle = trunc(cleanHeading(doc.title || RS[0]?.h || 'Video'), 40);
   chapterHdr = { num: 1, kicker: T.kicker, title: docTitle };
-  let curTag = T.intro;
+  let curTag = null;   // no section tag seen yet: a doc without sections gets a tag from the heading text, never a generic 'INTRO'
   const num = (h) => h.replace(/^\d+[.)]?\s+/, '');
   for (const r of RS) {
     if (r.meta) continue;
@@ -301,7 +301,7 @@ if (verbatim) {
     }
     if (!r.text.length) continue;
     const m = /^([^:]{2,30}):\s+(.+)$/.exec(h);
-    const tag = m ? tagOf(m[1]) : curTag, ctitle = m ? trunc(cap(m[2]), 28) : trunc(cap(h), 28);
+    const tag = m ? tagOf(m[1]) : (curTag || tagOf(h)), ctitle = m ? trunc(cap(m[2]), 28) : trunc(cap(h), 28);
     curTag = tag;
     const units = [];
     for (const para of r.text) for (const sent of sentencesOf(para)) {
